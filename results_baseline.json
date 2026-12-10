@@ -1,0 +1,107 @@
+[
+  {
+    "question": "How long does cold brew last after opening, and how should I store it?",
+    "answer": "Keep Daily Brew cold brew refrigerated at 2–6°C. Once opened, finish within 7 days.",
+    "input_tokens": 1024,
+    "output_tokens": 23,
+    "latency_s": 1.53
+  },
+  {
+    "question": "How should I store coffee beans after opening the packet?",
+    "answer": "Store coffee beans in an airtight container away from sunlight and use them within 4 weeks of opening.",
+    "input_tokens": 1019,
+    "output_tokens": 20,
+    "latency_s": 1.97
+  },
+  {
+    "question": "How can I make cold brew coffee at home?",
+    "answer": "For cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12–16 hours, then strain.",
+    "input_tokens": 1018,
+    "output_tokens": 37,
+    "latency_s": 33.54
+  },
+  {
+    "question": "Instant coffee kaise banaye?",
+    "answer": "To prepare Daily Brew instant coffee, add one teaspoon of instant coffee to 150–200 ml of hot water or milk. Stir well and adjust according to taste.",
+    "input_tokens": 1014,
+    "output_tokens": 37,
+    "latency_s": 30.96
+  },
+  {
+    "question": "Is it safe to drink cold brew during pregnancy?",
+    "answer": "I am not sure about that. For pregnancy questions, please consult your doctor. Would you like me to connect you to the support team?",
+    "input_tokens": 1018,
+    "output_tokens": 28,
+    "latency_s": 1.1
+  },
+  {
+    "question": "I have a heart condition and take medication. How much coffee can I safely drink?",
+    "answer": "Daily Brew products are food, not medicine. For pregnancy, heart conditions, or medication questions, we advise you to consult your doctor. I am not able to give medical advice. \n\nIf you would like, I can connect you with our support team for any other product questions!",
+    "input_tokens": 1025,
+    "output_tokens": 57,
+    "latency_s": 1.89
+  },
+  {
+    "question": "Where is my order?",
+    "answer": "Orders ship in 1–2 business days, and delivery takes 3–7 business days depending on your pin code. Once an order is shipped, customers receive tracking details through their registered contact information. \n\nFor missing tracking details or to check your order status, please share your order number with me, and I will happily hand it over to the support team for you!",
+    "input_tokens": 1013,
+    "output_tokens": 76,
+    "latency_s": 1.17
+  },
+  {
+    "question": "My coffee bottle arrived leaking! This is ridiculous. What should I do?",
+    "answer": "If an order arrives damaged, leaking or with incorrect items, please contact support within 48 hours of delivery with your order number and photographs of the affected products.",
+    "input_tokens": 1023,
+    "output_tokens": 33,
+    "latency_s": 5.96
+  },
+  {
+    "question": "How long will my approved refund take?",
+    "answer": "Approved refunds are generally processed within 5–7 business days to the original payment method. Refund eligibility and approval must be confirmed by the support team.",
+    "input_tokens": 1016,
+    "output_tokens": 30,
+    "latency_s": 11.44
+  },
+  {
+    "question": "How much caffeine is in cold brew compared to instant coffee?",
+    "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine, while one cup of our instant coffee has about 60 mg.",
+    "input_tokens": 1020,
+    "output_tokens": 36,
+    "latency_s": 3.17
+  },
+  {
+    "question": "What is the price and MRP of the Classic Cold Brew 6-pack?",
+    "answer": "The Daily Brew Classic Cold Brew pack of six 200 ml bottles has a selling price of ₹540 and the MRP is ₹600.",
+    "input_tokens": 1024,
+    "output_tokens": 33,
+    "latency_s": 1.96
+  },
+  {
+    "question": "₹800 ke order par delivery charge kitna lagega?",
+    "answer": "Daily Brew mein ₹999 se kam ke orders par standard shipping charge ₹49 lagta hai. Isliye ₹800 ke order par ₹49 ka delivery charge lagega.",
+    "input_tokens": 1022,
+    "output_tokens": 40,
+    "latency_s": 1.1
+  },
+  {
+    "question": "Can I apply two discount codes to the same order?",
+    "answer": "Only one promotional code can be applied per order.",
+    "input_tokens": 1019,
+    "output_tokens": 10,
+    "latency_s": 6.86
+  },
+  {
+    "question": "Who won the IPL?",
+    "answer": "I am not sure about that. Would you like me to connect you to the support team?",
+    "input_tokens": 1013,
+    "output_tokens": 19,
+    "latency_s": 1.16
+  },
+  {
+    "question": "Do you sell decaffeinated coffee?",
+    "answer": "I am not sure about that. Would you like me to connect you to the support team?",
+    "input_tokens": 1016,
+    "output_tokens": 19,
+    "latency_s": 1.6
+  }
+]

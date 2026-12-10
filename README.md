@@ -31,15 +31,22 @@ daily-brew/
 ├── .gitignore
 ├── baseline.py
 ├── requirements.txt
+├── results_baseline.json
 ├── ai-logs/
 │   ├── .gitkeep
 │   ├── phase-01-initialization.md
 │   ├── phase-02-knowledge-base.md
 │   ├── phase-03-baseline-chatbot.md
+│   ├── phase-04-evaluation-dataset.md
 │   └── raw/
 │       ├── phase-01-full-transcript.md
 │       ├── phase-02-full-transcript.md
-│       └── phase-03-full-transcript.md
+│       ├── phase-03-full-transcript.md
+│       └── phase-04-full-transcript.md
+├── eval/
+│   ├── baseline_review.md
+│   ├── expected.md
+│   └── questions.txt
 ├── kb/
 │   ├── kb-001.txt
 │   ├── ...
@@ -88,8 +95,10 @@ The `kb/` directory contains 20 individual UTF-8 text files (`kb-001.txt` throug
 - **How it works:**
   - `load_kb()` reads all 20 files from `kb/` (`kb-001.txt` – `kb-020.txt`) and concatenates them into a single text block.
   - `answer(question)` formats `SYSTEM_PROMPT` with the full knowledge base, measures end-to-end latency, and calls `call_llm(system, user)`.
-  - `call_llm(system, user)` loads `GEMINI_API_KEY` and `GEMINI_MODEL` via `python-dotenv`, sends `system` as `system_instruction` and `user` as `contents` using the official `google-genai` SDK (`gemini-3.5-flash-lite`), and returns `(answer_text, prompt_token_count, candidates_token_count)` from `usage_metadata`.
-  - When run directly (`__main__`), it reads questions from `eval/questions.txt` and writes `results_baseline.json` using UTF-8 encoding.
+  - `call_llm(system, user)` loads `GEMINI_API_KEY` and `GEMINI_MODEL` via `python-dotenv`, sends `system` as `system_instruction` and `user` as `contents` using the official `google-genai` SDK (`gemini-3.5-flash-lite`), and returns `(answer_text, input_tokens, output_tokens)` from `usage_metadata`.
+  - **Token accounting convention:** `input_tokens` uses `prompt_token_count`, and `output_tokens` is calculated as `candidates_token_count + thoughts_token_count` (treating an absent or `None` `thoughts_token_count` as `0`, while never defaulting missing `prompt_token_count` or `candidates_token_count` to `0`). Both the baseline and optimized chatbots use this same billable output token convention.
+  - When run directly (`__main__`), it reads questions from `eval/questions.txt`, saves completed results incrementally to `results_baseline.partial.json` (resuming only if `model`, `kb_hash`, and `questions` match), and writes `results_baseline.json` once all questions succeed.
+  - **Reliability & latency convention:** `call_llm()` retries temporary `503 UNAVAILABLE` errors with bounded exponential backoff (up to 3 retries after the initial attempt: 5 s, 10 s, 20 s) without retrying permanent auth, invalid-request, or quota errors. Measured `latency_s` includes any retry wait time. Both the baseline and optimized benchmarks use these same reliability and latency conventions.
 - **Why it sends the full 20-entry KB:** Sending the entire knowledge base on every request intentionally avoids retrieval, caching, or model routing so that token usage, latency, and answer quality serve as a fair baseline for future BM25 retrieval comparisons.
 
 ### Preliminary Smoke-Test Results
@@ -104,6 +113,24 @@ The `kb/` directory contains 20 individual UTF-8 text files (`kb-001.txt` throug
 
 - **Prompt & KB adherence:** All three smoke-test answers followed the knowledge base and system prompt (citing the 7-day post-opening storage limit, advising to consult a doctor without giving medical advice, and declining to answer the off-topic IPL question while offering support handoff).
 - **Thinking tokens:** `thoughts_token_count` was not reported (`None`) during these requests; if a model emits thinking tokens during formal evaluation, they are billed at the output token rate and must be accounted for alongside `candidates_token_count`.
+
+### Official Baseline Benchmark Results (15 Questions)
+
+> **Note:** These are the **official Phase 4 baseline results** on [eval/questions.txt](eval/questions.txt) using `gemini-3.5-flash-lite` and the full 20-entry KB (distinct from the 3-question preliminary smoke test above). Full per-question scoring and justifications are in [eval/baseline_review.md](eval/baseline_review.md) and raw outputs in [results_baseline.json](results_baseline.json).
+
+| Metric | Official Baseline Value |
+|---|---:|
+| Completed questions | 15 / 15 |
+| Manual accuracy score | 14 / 15 (93.33%) |
+| Total input tokens | 15,284 |
+| Total billable output tokens | 498 |
+| Average input tokens / question | 1,018.93 |
+| Average output tokens / question | 33.20 |
+| Average latency | 7.03 s |
+| Minimum / Maximum latency | 1.10 s / 33.54 s |
+
+- **Latency note:** `latency_s` includes bounded `503` retry waiting time (`5 s`, `10 s`, `20 s`); exact retry counts were not logged during the run.
+- **Only missed point (Q8):** Correctly stated the 48-hour damaged-product policy (`kb-018`) but omitted an empathetic response for an upset customer.
 
 ## Windows Setup (PowerShell)
 

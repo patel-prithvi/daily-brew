@@ -1,5 +1,7 @@
 """Unit tests for baseline.py using mocked Gemini API responses."""
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -12,17 +14,21 @@ def _mock_response(
     text: str | None = "Once opened, finish within 7 days.",
     prompt_tokens: int | None = 1017,
     candidate_tokens: int | None = 27,
+    thoughts_tokens: int | None = None,
     include_usage: bool = True,
+    include_thoughts_attr: bool = True,
 ) -> SimpleNamespace:
     """Build a minimal mocked Gemini generate_content response."""
-    usage = (
-        SimpleNamespace(
-            prompt_token_count=prompt_tokens,
-            candidates_token_count=candidate_tokens,
-        )
-        if include_usage
-        else None
-    )
+    if include_usage:
+        usage_kwargs: dict[str, int | None] = {
+            "prompt_token_count": prompt_tokens,
+            "candidates_token_count": candidate_tokens,
+        }
+        if include_thoughts_attr:
+            usage_kwargs["thoughts_token_count"] = thoughts_tokens
+        usage = SimpleNamespace(**usage_kwargs)
+    else:
+        usage = None
     return SimpleNamespace(text=text, usage_metadata=usage)
 
 
@@ -154,3 +160,225 @@ def test_api_error_does_not_expose_api_key(
     message = str(exc_info.value)
     assert secret_key not in message
     assert "[REDACTED]" in message
+
+
+@pytest.mark.parametrize(
+    ("candidate_tokens", "thoughts_tokens", "include_thoughts_attr", "expected_out"),
+    [
+        (18, 7, True, 25),
+        (18, None, True, 18),
+        (18, None, False, 18),
+        (18, 0, True, 18),
+    ],
+)
+def test_call_llm_output_tokens_include_thoughts_when_present(
+    monkeypatch: pytest.MonkeyPatch,
+    candidate_tokens: int,
+    thoughts_tokens: int | None,
+    include_thoughts_attr: bool,
+    expected_out: int,
+) -> None:
+    """Verify output_tokens equals candidates_token_count + thoughts_token_count (or 0 if absent/None)."""
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
+    mock_client = MagicMock()
+    mock_client.models.generate_content.return_value = _mock_response(
+        text="Test answer",
+        prompt_tokens=950,
+        candidate_tokens=candidate_tokens,
+        thoughts_tokens=thoughts_tokens,
+        include_thoughts_attr=include_thoughts_attr,
+    )
+
+    with patch("baseline.genai.Client", return_value=mock_client):
+        _, tok_in, tok_out = baseline.call_llm("sys prompt", "user q")
+
+    assert tok_in == 950
+    assert tok_out == expected_out
+
+
+class _FakeApiError(Exception):
+    def __init__(self, message: str, code: int | None = None) -> None:
+        super().__init__(message)
+        if code is not None:
+            self.code = code
+
+
+def test_call_llm_retries_503_with_bounded_backoff_and_succeeds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify temporary 503 errors retry up to 3 times with 5, 10, 20s backoff."""
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
+    err_503 = _FakeApiError("503 UNAVAILABLE: high demand", code=503)
+    mock_client = MagicMock()
+    mock_client.models.generate_content.side_effect = [
+        err_503,
+        err_503,
+        err_503,
+        _mock_response(text="Recovered", prompt_tokens=100, candidate_tokens=5),
+    ]
+
+    with (
+        patch("baseline.genai.Client", return_value=mock_client),
+        patch("baseline.time.sleep") as mock_sleep,
+    ):
+        text, tok_in, tok_out = baseline.call_llm("sys", "q")
+
+    assert text == "Recovered"
+    assert (tok_in, tok_out) == (100, 5)
+    assert mock_client.models.generate_content.call_count == 4
+    assert [c.args[0] for c in mock_sleep.call_args_list] == [5, 10, 20]
+
+
+def test_call_llm_stops_after_three_503_retries(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify 503 errors fail after 1 initial attempt + 3 retries."""
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
+    err_503 = _FakeApiError("503 UNAVAILABLE", code=503)
+    mock_client = MagicMock()
+    mock_client.models.generate_content.side_effect = err_503
+
+    with (
+        patch("baseline.genai.Client", return_value=mock_client),
+        patch("baseline.time.sleep") as mock_sleep,
+        pytest.raises(RuntimeError, match="503 UNAVAILABLE"),
+    ):
+        baseline.call_llm("sys", "q")
+
+    assert mock_client.models.generate_content.call_count == 4
+    assert [c.args[0] for c in mock_sleep.call_args_list] == [5, 10, 20]
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [
+        _FakeApiError("401 UNAUTHENTICATED", code=401),
+        _FakeApiError("400 INVALID_ARGUMENT", code=400),
+        _FakeApiError("429 RESOURCE_EXHAUSTED", code=429),
+    ],
+)
+def test_call_llm_does_not_retry_permanent_errors(
+    monkeypatch: pytest.MonkeyPatch,
+    exc: Exception,
+) -> None:
+    """Verify auth, invalid request, and permanent quota errors are never retried."""
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
+    mock_client = MagicMock()
+    mock_client.models.generate_content.side_effect = exc
+
+    with (
+        patch("baseline.genai.Client", return_value=mock_client),
+        patch("baseline.time.sleep") as mock_sleep,
+        pytest.raises(RuntimeError, match="Gemini API request failed"),
+    ):
+        baseline.call_llm("sys", "q")
+
+    assert mock_client.models.generate_content.call_count == 1
+    mock_sleep.assert_not_called()
+
+
+def test_answer_latency_includes_retry_wait_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify measured latency includes backoff sleep time during retries."""
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
+    clock = [100.0]
+
+    def fake_time() -> float:
+        return clock[0]
+
+    def fake_sleep(seconds: float) -> None:
+        clock[0] += seconds
+
+    mock_client = MagicMock()
+    mock_client.models.generate_content.side_effect = [
+        _FakeApiError("503 UNAVAILABLE", code=503),
+        _mock_response(text="OK", prompt_tokens=100, candidate_tokens=5),
+    ]
+
+    with (
+        patch("baseline.genai.Client", return_value=mock_client),
+        patch("baseline.time.time", side_effect=fake_time),
+        patch("baseline.time.sleep", side_effect=fake_sleep),
+    ):
+        result = baseline.answer("Test question?")
+
+    assert result["latency_s"] == 5.0
+
+
+def test_run_benchmark_checkpoints_and_resumes_only_when_config_matches(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify incremental partial checkpoints, resume, and config mismatch reset."""
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+
+    q_file = tmp_path / "questions.txt"
+    q_file.write_text("Q1?\nQ2?\nQ3?\n", encoding="utf-8")
+    out_file = tmp_path / "results.json"
+    partial_file = tmp_path / "results.partial.json"
+
+    calls: list[str] = []
+
+    def fake_answer_interrupt(q: str) -> dict:
+        calls.append(q)
+        if q == "Q2?":
+            raise RuntimeError("Simulated interruption")
+        return {
+            "question": q,
+            "answer": f"A:{q}",
+            "input_tokens": 1000,
+            "output_tokens": 10,
+            "latency_s": 0.5,
+        }
+
+    with (
+        patch("baseline.answer", side_effect=fake_answer_interrupt),
+        pytest.raises(RuntimeError, match="Simulated interruption"),
+    ):
+        baseline.run_benchmark(str(q_file), str(out_file), str(partial_file))
+
+    assert calls == ["Q1?", "Q2?"]
+    assert partial_file.exists()
+    assert not out_file.exists()
+
+    # Resume from valid checkpoint: only Q2? and Q3? should run
+    calls.clear()
+
+    def fake_answer_ok(q: str) -> dict:
+        calls.append(q)
+        return {
+            "question": q,
+            "answer": f"A:{q}",
+            "input_tokens": 1000,
+            "output_tokens": 10,
+            "latency_s": 0.5,
+        }
+
+    with patch("baseline.answer", side_effect=fake_answer_ok):
+        results = baseline.run_benchmark(str(q_file), str(out_file), str(partial_file))
+
+    assert calls == ["Q2?", "Q3?"]
+    assert len(results) == 3
+    assert out_file.exists()
+    assert len(json.loads(out_file.read_text(encoding="utf-8"))) == 3
+
+    # Mismatched model invalidates checkpoint and reruns all questions
+    calls.clear()
+    out_file.unlink()
+    monkeypatch.setenv("GEMINI_MODEL", "other-model")
+    with patch("baseline.answer", side_effect=fake_answer_ok):
+        results = baseline.run_benchmark(str(q_file), str(out_file), str(partial_file))
+
+    assert calls == ["Q1?", "Q2?", "Q3?"]
+    assert len(results) == 3
