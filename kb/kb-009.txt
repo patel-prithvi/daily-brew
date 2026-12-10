@@ -1,0 +1,3 @@
+id: kb-009
+topic: storage
+text: Store instant coffee in a tightly closed container in a cool, dry place. Always use a clean, dry spoon and follow the best-before date on the packaging.

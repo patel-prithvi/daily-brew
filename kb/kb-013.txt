@@ -1,0 +1,3 @@
+id: kb-013
+topic: products
+text: Daily Brew roasted coffee beans are available in 250 g packs priced at ₹399. Customers can grind the beans according to their preferred brewing method.

@@ -1,0 +1,3 @@
+id: kb-016
+topic: offers
+text: Promotional discount codes are subject to eligibility and expiry dates. Only one promotional code can be applied per order. Contact support if a valid discount code is not working.

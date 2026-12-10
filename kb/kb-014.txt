@@ -1,0 +1,3 @@
+id: kb-014
+topic: products
+text: Daily Brew Instant Coffee is available in 50 g jars priced at ₹249. It can be prepared with hot water or milk.

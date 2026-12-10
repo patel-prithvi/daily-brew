@@ -1,0 +1,3 @@
+id: kb-011
+topic: caffeine
+text: Caffeine content varies depending on the coffee type, serving size and brewing method. For medical concerns about caffeine consumption, consult your doctor.

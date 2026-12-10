@@ -1,0 +1,3 @@
+id: kb-018
+topic: orders
+text: If an order arrives damaged, leaking or with incorrect items, contact support within 48 hours of delivery with the order number and photographs of the affected products.

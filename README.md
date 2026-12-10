@@ -33,8 +33,14 @@ daily-brew/
 ├── ai-logs/
 │   ├── .gitkeep
 │   ├── phase-01-initialization.md
+│   ├── phase-02-knowledge-base.md
 │   └── raw/
-│       └── phase-01-full-transcript.md
+│       ├── phase-01-full-transcript.md
+│       └── phase-02-full-transcript.md
+├── kb/
+│   ├── kb-001.txt
+│   ├── ...
+│   └── kb-020.txt
 ├── backend/
 │   ├── __init__.py
 │   └── main.py
@@ -60,8 +66,16 @@ daily-brew/
 │       └── services/
 │           └── api.js
 └── tests/
-    └── test_health.py
+    ├── test_health.py
+    └── test_knowledge_base.py
 ```
+
+## Knowledge Base (`kb/`)
+
+The `kb/` directory contains 20 individual UTF-8 text files (`kb-001.txt` through `kb-020.txt`) formatted with `id`, `topic`, and `text` fields for future BM25 retrieval:
+
+- **Original assignment entries (`kb-001.txt` – `kb-005.txt`):** Core Daily Brew knowledge base entries covering `storage`, `brewing`, `health-safety`, `orders`, and `caffeine`.
+- **Additional fictional entries (`kb-006.txt` – `kb-020.txt`):** Expanded fictional Daily Brew business policies and product details across `brewing`, `storage`, `caffeine`, `products`, `offers`, and `orders`.
 
 ## Windows Setup (PowerShell)
 
