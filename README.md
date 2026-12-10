@@ -17,7 +17,7 @@ Daily Brew is an AI & Customer Support Platform that pairs a customer-facing AI 
 - **Backend:** Python, FastAPI, Uvicorn, python-dotenv
 - **Database:** SQLite *(planned)*
 - **Retrieval:** BM25 retrieval *(planned)*
-- **AI / LLM:** LLM API via environment variables *(planned)*
+- **AI / LLM:** Google Gemini API (`gemini-3.5-flash-lite`) via the official `google-genai` Python SDK and environment variables
 - **Testing & Linting:** Pytest, FastAPI `TestClient` (`httpx`), ESLint
 
 ## Current Project Structure
@@ -29,14 +29,17 @@ daily-brew/
 ├── README.md
 ├── .env.example
 ├── .gitignore
+├── baseline.py
 ├── requirements.txt
 ├── ai-logs/
 │   ├── .gitkeep
 │   ├── phase-01-initialization.md
 │   ├── phase-02-knowledge-base.md
+│   ├── phase-03-baseline-chatbot.md
 │   └── raw/
 │       ├── phase-01-full-transcript.md
-│       └── phase-02-full-transcript.md
+│       ├── phase-02-full-transcript.md
+│       └── phase-03-full-transcript.md
 ├── kb/
 │   ├── kb-001.txt
 │   ├── ...
@@ -66,6 +69,7 @@ daily-brew/
 │       └── services/
 │           └── api.js
 └── tests/
+    ├── test_baseline.py
     ├── test_health.py
     └── test_knowledge_base.py
 ```
@@ -76,6 +80,30 @@ The `kb/` directory contains 20 individual UTF-8 text files (`kb-001.txt` throug
 
 - **Original assignment entries (`kb-001.txt` – `kb-005.txt`):** Core Daily Brew knowledge base entries covering `storage`, `brewing`, `health-safety`, `orders`, and `caffeine`.
 - **Additional fictional entries (`kb-006.txt` – `kb-020.txt`):** Expanded fictional Daily Brew business policies and product details across `brewing`, `storage`, `caffeine`, `products`, `offers`, and `orders`.
+
+## Baseline Chatbot (`baseline.py`)
+
+[baseline.py](baseline.py) implements the naive baseline Brew Buddy chatbot for Part B of the assignment:
+
+- **How it works:**
+  - `load_kb()` reads all 20 files from `kb/` (`kb-001.txt` – `kb-020.txt`) and concatenates them into a single text block.
+  - `answer(question)` formats `SYSTEM_PROMPT` with the full knowledge base, measures end-to-end latency, and calls `call_llm(system, user)`.
+  - `call_llm(system, user)` loads `GEMINI_API_KEY` and `GEMINI_MODEL` via `python-dotenv`, sends `system` as `system_instruction` and `user` as `contents` using the official `google-genai` SDK (`gemini-3.5-flash-lite`), and returns `(answer_text, prompt_token_count, candidates_token_count)` from `usage_metadata`.
+  - When run directly (`__main__`), it reads questions from `eval/questions.txt` and writes `results_baseline.json` using UTF-8 encoding.
+- **Why it sends the full 20-entry KB:** Sending the entire knowledge base on every request intentionally avoids retrieval, caching, or model routing so that token usage, latency, and answer quality serve as a fair baseline for future BM25 retrieval comparisons.
+
+### Preliminary Smoke-Test Results
+
+> **Note:** These are **preliminary smoke-test results** on 3 sample questions using `gemini-3.5-flash-lite`, not final evaluation results.
+
+| Question type | Input tokens | Output tokens | Latency |
+|---|---:|---:|---:|
+| Storage | 1017 | 27 | 7.32 s |
+| Medical | 1017 | 27 | 0.93 s |
+| Off-topic | 1013 | 19 | 0.93 s |
+
+- **Prompt & KB adherence:** All three smoke-test answers followed the knowledge base and system prompt (citing the 7-day post-opening storage limit, advising to consult a doctor without giving medical advice, and declining to answer the off-topic IPL question while offering support handoff).
+- **Thinking tokens:** `thoughts_token_count` was not reported (`None`) during these requests; if a model emits thinking tokens during formal evaluation, they are billed at the output token rate and must be accounted for alongside `candidates_token_count`.
 
 ## Windows Setup (PowerShell)
 
@@ -92,6 +120,15 @@ Copy-Item .env.example .env
 
 The API health endpoint is available at `http://localhost:8000/api/health`.
 
+#### LLM Environment Configuration
+
+Configure the following variables in the root `.env` file (see [.env.example](.env.example)):
+
+- `GEMINI_API_KEY`: Your Gemini API key (keep secret; never commit `.env`).
+- `GEMINI_MODEL`: `gemini-3.5-flash-lite`
+
+> **Model Selection Note:** `gemini-3.1-flash-lite` returned repeated `503 UNAVAILABLE` errors during initial connectivity testing, so `gemini-3.5-flash-lite` was selected after a successful connectivity test using the official `google-genai` SDK.
+
 ### 2. Frontend Setup
 
 ```powershell
@@ -107,7 +144,7 @@ The frontend dev server runs at `http://localhost:5173`.
 
 ### Backend Tests
 
-From the project root:
+From the project root (12 passing automated tests across `tests/test_baseline.py`, `tests/test_health.py`, and `tests/test_knowledge_base.py`):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
