@@ -1,0 +1,49 @@
+{
+  "default_market": "IN",
+  "markets": {
+    "IN": {
+      "market_name": "India",
+      "currency_code": "INR",
+      "currency_symbol": "₹",
+      "supported_languages": ["en", "hi-Latn"],
+      "rtl_languages": [],
+      "time_zone": "Asia/Kolkata",
+      "delivery_address_terminology": {
+        "postal_code_label": "PIN code",
+        "region_label": "State",
+        "required_fields": [
+          "street_address",
+          "city",
+          "state",
+          "pin_code"
+        ]
+      },
+      "kb_location": "kb"
+    },
+    "AE": {
+      "market_name": "United Arab Emirates (Dubai)",
+      "currency_code": "AED",
+      "currency_symbol": "AED",
+      "supported_languages": ["en", "ar"],
+      "rtl_languages": ["ar"],
+      "time_zone": "Asia/Dubai",
+      "delivery_address_terminology": {
+        "postal_code_label": "P.O. Box / Makani number (optional)",
+        "region_label": "Emirate",
+        "required_fields": [
+          "building_or_villa",
+          "street_or_community",
+          "area",
+          "emirate"
+        ]
+      },
+      "kb_location": "kb/ae",
+      "pending_business_approval": [
+        "product_prices_aed",
+        "delivery_fees_and_sla",
+        "vat_and_tax_policy",
+        "support_contact_channels_and_hours"
+      ]
+    }
+  }
+}

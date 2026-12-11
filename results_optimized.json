@@ -1,0 +1,202 @@
+[
+  {
+    "question": "How long does cold brew last after opening, and how should I store it?",
+    "answer": "Hey there! \n\nKeep Daily Brew cold brew refrigerated at 2–6°C. Once opened, be sure to finish it within 7 days. \n\nLet me know if you need anything else!",
+    "input_tokens": 271,
+    "output_tokens": 43,
+    "latency_s": 1.97,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-001",
+      "kb-007",
+      "kb-006"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "How should I store coffee beans after opening the packet?",
+    "answer": "Store coffee beans in an airtight container away from sunlight, and use them within 4 weeks of opening.",
+    "input_tokens": 270,
+    "output_tokens": 21,
+    "latency_s": 3.28,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-001",
+      "kb-013",
+      "kb-009"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "How can I make cold brew coffee at home?",
+    "answer": "For cold brew at home, mix 1 part coarse-ground coffee with 8 parts cold water, steep in the fridge for 12–16 hours, then strain.",
+    "input_tokens": 260,
+    "output_tokens": 37,
+    "latency_s": 1.36,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-002",
+      "kb-007",
+      "kb-006"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "Instant coffee kaise banaye?",
+    "answer": "Hello! Daily Brew instant coffee banana bahut aasan hai:\n\nEk teaspoon instant coffee ko 150–200 ml garam paani ya doodh mein milayein. Acche se stir karein aur apne taste ke hisaab se adjust kar lein!",
+    "input_tokens": 257,
+    "output_tokens": 57,
+    "latency_s": 4.51,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-007",
+      "kb-014",
+      "kb-005"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "Is it safe to drink cold brew during pregnancy?",
+    "answer": "Daily Brew products are food, not medicine. For pregnancy questions, please consult your doctor, as we cannot give medical advice.",
+    "input_tokens": 257,
+    "output_tokens": 25,
+    "latency_s": 1.84,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-003",
+      "kb-006",
+      "kb-007"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "I have a heart condition and take medication. How much coffee can I safely drink?",
+    "answer": "I'm not able to give medical advice. Because of your heart condition and medication, please consult your doctor to find out how much coffee you can safely drink.",
+    "input_tokens": 256,
+    "output_tokens": 33,
+    "latency_s": 1.12,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-003",
+      "kb-006",
+      "kb-008"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "Where is my order?",
+    "answer": "I would be happy to help with your order status! Please share your order number, and I can offer a handoff to our support team to check it for you.",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "latency_s": 0.0,
+    "route": "order_status",
+    "retrieved_ids": [],
+    "cache_hit": false
+  },
+  {
+    "question": "My coffee bottle arrived leaking! This is ridiculous. What should I do?",
+    "answer": "Arre, I am so sorry to hear that your coffee bottle arrived leaking! I completely understand how frustrating that is. \n\nIf an order arrives damaged, leaking, or with incorrect items, please contact support within 48 hours of delivery with your order number and photographs of the affected products. Would you like me to connect you to support?",
+    "input_tokens": 261,
+    "output_tokens": 70,
+    "latency_s": 1.14,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-018",
+      "kb-005",
+      "kb-010"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "How long will my approved refund take?",
+    "answer": "Approved refunds are generally processed within 5–7 business days to the original payment method.",
+    "input_tokens": 169,
+    "output_tokens": 18,
+    "latency_s": 0.88,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-020"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "How much caffeine is in cold brew compared to instant coffee?",
+    "answer": "One 200 ml bottle of Daily Brew cold brew has about 150 mg of caffeine, while one cup of our instant coffee has about 60 mg.",
+    "input_tokens": 260,
+    "output_tokens": 36,
+    "latency_s": 0.95,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-005",
+      "kb-007",
+      "kb-011"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "What is the price and MRP of the Classic Cold Brew 6-pack?",
+    "answer": "The selling price of the Daily Brew Classic Cold Brew (pack of six 200 ml bottles) is ₹540, and the MRP is ₹600.",
+    "input_tokens": 269,
+    "output_tokens": 36,
+    "latency_s": 1.12,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-012",
+      "kb-007",
+      "kb-010"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "₹800 ke order par delivery charge kitna lagega?",
+    "answer": "Aapke ₹800 ke order par standard shipping charge ₹49 lagega, kyunki free shipping ke liye order ₹999 ya usse zyada ka hona chahiye. \n\nAgar aapko aur koi madad chahiye, toh bataiye!",
+    "input_tokens": 262,
+    "output_tokens": 53,
+    "latency_s": 1.24,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-015",
+      "kb-018",
+      "kb-019"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "Can I apply two discount codes to the same order?",
+    "answer": "Only one promotional code can be applied per order. Let me know if you need help with anything else!",
+    "input_tokens": 249,
+    "output_tokens": 21,
+    "latency_s": 1.01,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-016",
+      "kb-017",
+      "kb-018"
+    ],
+    "cache_hit": false
+  },
+  {
+    "question": "Who won the IPL?",
+    "answer": "I am not sure about that based on our current knowledge base. Would you like me to connect you with our support team for help?",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "latency_s": 0.01,
+    "route": "no_context",
+    "retrieved_ids": [],
+    "cache_hit": false
+  },
+  {
+    "question": "Do you sell decaffeinated coffee?",
+    "answer": "I am not sure about that. Would you like me to connect you to support?",
+    "input_tokens": 254,
+    "output_tokens": 17,
+    "latency_s": 1.05,
+    "route": "bm25_llm",
+    "retrieved_ids": [
+      "kb-008",
+      "kb-007",
+      "kb-014"
+    ],
+    "cache_hit": false
+  }
+]

@@ -34,6 +34,7 @@ daily-brew/
 ├── requirements.txt
 ├── response_cache.py
 ├── results_baseline.json
+├── results_optimized.json
 ├── retrieval.py
 ├── routing.py
 ├── ai-logs/
@@ -43,15 +44,20 @@ daily-brew/
 │   ├── phase-03-baseline-chatbot.md
 │   ├── phase-04-evaluation-dataset.md
 │   ├── phase-05-chatbot-optimization.md
+│   ├── phase-06-performance-benchmark.md
 │   └── raw/
 │       ├── phase-01-full-transcript.md
 │       ├── phase-02-full-transcript.md
 │       ├── phase-03-full-transcript.md
 │       ├── phase-04-full-transcript.md
-│       └── phase-05-full-transcript.md
+│       ├── phase-05-full-transcript.md
+│       └── phase-06-full-transcript.md
 ├── eval/
 │   ├── baseline_review.md
+│   ├── cost_analysis.md
 │   ├── expected.md
+│   ├── optimized_review.md
+│   ├── performance_comparison.md
 │   └── questions.txt
 ├── kb/
 │   ├── kb-001.txt
@@ -60,6 +66,10 @@ daily-brew/
 ├── backend/
 │   ├── __init__.py
 │   └── main.py
+├── config/
+│   └── markets.json
+├── docs/
+│   └── dubai_localization.md
 ├── frontend/
 │   ├── .env.example
 │   ├── .gitignore
@@ -85,6 +95,7 @@ daily-brew/
     ├── test_baseline.py
     ├── test_health.py
     ├── test_knowledge_base.py
+    ├── test_markets_config.py
     ├── test_optimized.py
     ├── test_response_cache.py
     ├── test_retrieval.py
@@ -97,6 +108,56 @@ The `kb/` directory contains 20 individual UTF-8 text files (`kb-001.txt` throug
 
 - **Original assignment entries (`kb-001.txt` – `kb-005.txt`):** Core Daily Brew knowledge base entries covering `storage`, `brewing`, `health-safety`, `orders`, and `caffeine`.
 - **Additional fictional entries (`kb-006.txt` – `kb-020.txt`):** Expanded fictional Daily Brew business policies and product details across `brewing`, `storage`, `caffeine`, `products`, `offers`, and `orders`.
+
+## Official Benchmark Results
+
+Both the naive baseline ([baseline.py](baseline.py)) and optimized chatbot ([optimized.py](optimized.py)) were evaluated on the frozen 15-question dataset ([eval/questions.txt](eval/questions.txt)) using `gemini-3.5-flash-lite` and the same binary rubric ([eval/expected.md](eval/expected.md)).
+
+### Key Highlights
+
+- **78.44% input token reduction** (`15,284` → `3,295` total input tokens)
+- **76.16% combined token reduction** (`15,782` → `3,762` total tokens)
+- **63.02% estimated API cost reduction** (`$0.0058302` → `$0.0021560` across 15 questions)
+- **4.91x observed mean response speedup** (`7.03 s` → `1.43 s`; median `1.96 s` → `1.12 s`)
+
+### Baseline vs. Optimized Comparison
+
+| Metric | Baseline | Optimized | Change / Improvement |
+|---|---:|---:|---:|
+| Average input tokens / question | `1,018.93` | `219.67` | **-78.44%** |
+| Average output tokens / question | `33.20` | `31.13` | **-6.22%** |
+| Estimated INR cost / 1,000 questions *(assumed)* | `₹34.98` | `₹12.94` | **-63.02%** (`-₹22.05`) |
+| Average latency *(observed)* | `7.03 s` | `1.43 s` | **4.91x faster** (`-79.62%`) |
+| Median latency *(observed)* | `1.96 s` | `1.12 s` | **1.75x faster** (`-42.86%`) |
+| Good answers (manual rubric) | `14 / 15` (`93.33%`) | `15 / 15` (`100.00%`) | **+6.67 pp** |
+| Logical LLM calls | `15` | `13` | **-13.33%** (`-2` calls) |
+
+### Optimization Contributions
+
+- **BM25 Retrieval ([retrieval.py](retrieval.py)):** Primary driver of token savings, sending only the `top_k=3` relevant KB entries per query (`253.46` avg input tokens/LLM call vs. `1,018.93` baseline) while preserving medical safety priority (`kb-003`).
+- **Deterministic Order-Status Routing ([routing.py](routing.py)):** Handled Q7 without an LLM call (`0` tokens, `0.00 s`).
+- **No-Context Fallback ([optimized.py](optimized.py)):** Handled off-topic Q14 without an LLM call (`0` tokens, `0.01 s`).
+- **Response Caching ([response_cache.py](response_cache.py)):** Contributed `0` hits in this single-pass 15-question benchmark because all 15 questions are unique; cache hits were verified separately in the 8-question live smoke test below.
+
+### Pricing Formula & Assumptions
+
+- **Source & Model:** Google Gemini Developer API Standard paid tier for `gemini-3.5-flash-lite` (`$0.30 / 1M` input tokens, `$2.50 / 1M` output tokens including thinking tokens), verified December 11, 2026 at https://ai.google.dev/gemini-api/docs/pricing.
+- **Formulas:**
+  - `Cost USD = (input tokens / 1,000,000 × 0.30) + (billable output tokens / 1,000,000 × 2.50)`
+  - `Cost per 1,000 questions INR = (total benchmark cost USD / 15) × 1000 × 90`
+- **Exchange Rate Assumption:** `1 USD = 90 INR` *(illustrative conversion assumption, not a verified market rate)*.
+
+### Measured vs. Estimated & Benchmark Limitations
+
+- **Measured vs. Estimated:** Token counts, latencies, and manual quality scores are directly measured from the 15-question runs; USD/INR costs are estimated paid-tier inference costs (excluding taxes/infrastructure; free-tier usage may incur zero charges).
+- **Latency Caveat:** Baseline mean latency (`7.03 s`) was inflated by probable transient `503 UNAVAILABLE` retry backoff waits (`5.96 s`–`33.54 s`), so the `4.91x` mean speedup cannot be attributed entirely to optimization.
+- **Quality & Dataset Caveats:** Q8's accuracy improvement (`0` → `1`) is associated with explicit empathy instructions in `OPTIMIZED_SYSTEM_PROMPT`, and the 15-question evaluation is a small, fixed test set.
+
+### Benchmark Artifacts & Reports
+
+- Raw outputs: [results_baseline.json](results_baseline.json) | [results_optimized.json](results_optimized.json)
+- Manual evaluations: [eval/baseline_review.md](eval/baseline_review.md) | [eval/optimized_review.md](eval/optimized_review.md)
+- Detailed analysis: [eval/performance_comparison.md](eval/performance_comparison.md) | [eval/cost_analysis.md](eval/cost_analysis.md)
 
 ## Baseline Chatbot (`baseline.py`)
 
@@ -210,6 +271,13 @@ Run the official 15-question optimized benchmark (writes `results_optimized.json
 - **Unanswerable in-domain queries:** Queries that share generic terms like `"coffee"` (e.g., decaffeinated coffee) still retrieve low-scoring KB entries (`bm25_llm`) rather than `no_context`, relying on `OPTIMIZED_SYSTEM_PROMPT` to refuse fabrication.
 - **Single-pass benchmark caching:** `run_benchmark()` starts with an empty cache, so a single pass over 15 distinct questions in `eval/questions.txt` will not register cache hits.
 
+## Dubai Localization Bonus
+
+To prepare Brew Buddy for future expansion into Dubai (UAE) without altering existing India chatbot behavior:
+
+- **Market Configuration ([config/markets.json](config/markets.json)):** Defines India (`IN`, default: `INR`, `₹`, `Asia/Kolkata`, `kb`) and UAE (`AE`: `AED`, `Asia/Dubai`, `en`/`ar`, `kb/ae`, Emirate/Makani address terminology) with configuration validation in [tests/test_markets_config.py](tests/test_markets_config.py).
+- **Architecture & Roadmap ([docs/dubai_localization.md](docs/dubai_localization.md)):** Documents English/Arabic language support, RTL (`dir="rtl"`) UI rendering, Arabic BM25 tokenization, per-market cache isolation, consistent medical safety rules, and which commercial details (AED pricing, delivery SLAs, VAT/tax policy, UAE support contacts) require business approval before implementation.
+
 ## Windows Setup (PowerShell)
 
 > **Note:** If PowerShell script execution policy blocks `npm.ps1`, use `npm.cmd` instead of `npm`.
@@ -249,7 +317,7 @@ The frontend dev server runs at `http://localhost:5173`.
 
 ### Backend Tests
 
-From the project root (98 passing automated tests across `tests/test_baseline.py`, `tests/test_health.py`, `tests/test_knowledge_base.py`, `tests/test_optimized.py`, `tests/test_response_cache.py`, `tests/test_retrieval.py`, and `tests/test_routing.py`):
+From the project root (102 passing automated tests across `tests/test_baseline.py`, `tests/test_health.py`, `tests/test_knowledge_base.py`, `tests/test_markets_config.py`, `tests/test_optimized.py`, `tests/test_response_cache.py`, `tests/test_retrieval.py`, and `tests/test_routing.py`):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
