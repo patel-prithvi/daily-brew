@@ -16,7 +16,7 @@ Daily Brew is an AI & Customer Support Platform that pairs a customer-facing AI 
 - **Frontend:** React.js, Vite, Tailwind CSS, React Router DOM, Lucide React
 - **Backend:** Python, FastAPI, Uvicorn, python-dotenv
 - **Database:** SQLite *(planned)*
-- **Retrieval:** BM25 retrieval *(planned)*
+- **Retrieval:** BM25 retrieval (`rank-bm25`)
 - **AI / LLM:** Google Gemini API (`gemini-3.5-flash-lite`) via the official `google-genai` Python SDK and environment variables
 - **Testing & Linting:** Pytest, FastAPI `TestClient` (`httpx`), ESLint
 
@@ -30,19 +30,25 @@ daily-brew/
 ├── .env.example
 ├── .gitignore
 ├── baseline.py
+├── optimized.py
 ├── requirements.txt
+├── response_cache.py
 ├── results_baseline.json
+├── retrieval.py
+├── routing.py
 ├── ai-logs/
 │   ├── .gitkeep
 │   ├── phase-01-initialization.md
 │   ├── phase-02-knowledge-base.md
 │   ├── phase-03-baseline-chatbot.md
 │   ├── phase-04-evaluation-dataset.md
+│   ├── phase-05-chatbot-optimization.md
 │   └── raw/
 │       ├── phase-01-full-transcript.md
 │       ├── phase-02-full-transcript.md
 │       ├── phase-03-full-transcript.md
-│       └── phase-04-full-transcript.md
+│       ├── phase-04-full-transcript.md
+│       └── phase-05-full-transcript.md
 ├── eval/
 │   ├── baseline_review.md
 │   ├── expected.md
@@ -78,7 +84,11 @@ daily-brew/
 └── tests/
     ├── test_baseline.py
     ├── test_health.py
-    └── test_knowledge_base.py
+    ├── test_knowledge_base.py
+    ├── test_optimized.py
+    ├── test_response_cache.py
+    ├── test_retrieval.py
+    └── test_routing.py
 ```
 
 ## Knowledge Base (`kb/`)
@@ -132,6 +142,74 @@ The `kb/` directory contains 20 individual UTF-8 text files (`kb-001.txt` throug
 - **Latency note:** `latency_s` includes bounded `503` retry waiting time (`5 s`, `10 s`, `20 s`); exact retry counts were not logged during the run.
 - **Only missed point (Q8):** Correctly stated the 48-hour damaged-product policy (`kb-018`) but omitted an empathetic response for an upset customer.
 
+## Optimized Chatbot (`optimized.py`)
+
+[optimized.py](optimized.py) integrates BM25 retrieval, deterministic order-status routing, and safe in-memory caching while reusing `baseline.call_llm()` for identical Gemini model configuration, `503` retry backoff, and billable token accounting (`prompt_token_count` and `candidates_token_count + thoughts_token_count`).
+
+### Architecture & Optimization Components
+
+1. **BM25 Retrieval & Query Expansion ([retrieval.py](retrieval.py)):**
+   - `load_documents()` loads all 20 `kb/*.txt` entries (`id`, `topic`, `text`) and `build_index()` constructs a reusable `BM25Okapi` index over `topic` + `text`, automatically rebuilding if `get_kb_hash()` detects KB changes.
+   - `tokenize()` lowercases text, preserves words and numbers (`[a-z0-9]+`), and strips common English stopwords.
+   - `expand_query()` preserves original meaningful tokens and numbers while adding lightweight English and Hinglish phrase/token synonyms (e.g., `banaye`/`banana`, `keemat`, `rakhna`, `paisa wapas`, `kab tak`, `delivery charge`, `promo code`) without duplicates.
+   - `retrieve(question, top_k=3)` returns up to 3 positive-score documents sorted deterministically by `(-score, id)`.
+
+2. **Medical Safety-Aware Retrieval (`is_medical_query` in [retrieval.py](retrieval.py)):**
+   - Detects English and Roman Hindi medical/health concerns (pregnancy, breastfeeding, heart conditions, blood pressure, diabetes, medications, allergies, side effects, medically safe consumption) while avoiding false positives on ordinary caffeine information queries.
+   - Always includes and prioritizes `kb-003` first within `top_k`, and ensures mixed medical + order-status queries also include an order-status policy entry (`kb-004` or `kb-019`) when `top_k >= 2`.
+
+3. **Deterministic Order-Status Routing ([routing.py](routing.py)):**
+   - `is_order_status_query()` matches unambiguous standalone English/Hinglish order-tracking queries (`Where is my package?`, `Mera parcel kab aayega?`, etc.) while prioritizing `is_medical_query()` and excluding refunds, cancellations, damaged/leaking items, delivery charges, general shipping policy questions, and multi-clause/mixed-intent queries.
+   - `get_order_status_reply()` returns a deterministic English or Hinglish reply asking for the order number and offering a support handoff without claiming to have checked an order or persisting personal details.
+
+4. **Zero-Context Fallback (`no_context`):**
+   - When BM25 returns zero positive-score documents (e.g., off-topic queries), `optimized.answer()` returns a friendly uncertainty response offering support without calling the LLM (`0` tokens).
+
+5. **LRU & TTL Response Caching ([response_cache.py](response_cache.py)):**
+   - `ResponseCache` (standard library only, default `max_size=256`, `ttl_seconds=3600`) caches only eligible answer strings (never token counts) keyed on SHA-256 of `[normalize_question(question), model, kb_hash, prompt_version]`.
+   - Excludes medical queries, order-status queries, personal phrasing, emails, phone numbers, order IDs, refunds/complaints, offers/pricing/delivery charges, multi-question inputs, and empty or uncertain responses.
+
+### Execution Flow (`optimized.answer`)
+
+1. Validate non-empty string input and start end-to-end latency timer.
+2. Check `is_medical_query(question)` before any bypass or cache lookup.
+3. If non-medical and `is_order_status_query(question)` is `True`, return `route="order_status"` (`0` tokens).
+4. Check `ResponseCache.get(...)`; on hit, return `route="cache_hit"`, `cache_hit=True` (`0` tokens).
+5. Run `retrieve(question, top_k=3)`; if empty, return `route="no_context"` (`0` tokens).
+6. Call `baseline.call_llm()` with `OPTIMIZED_SYSTEM_PROMPT` and only the retrieved `CONTEXT`, cache eligible responses, and return `route="bm25_llm"`.
+
+### Running `optimized.py`
+
+Run the official 15-question optimized benchmark (writes `results_optimized.json` with incremental checkpointing to `results_optimized.partial.json`):
+
+```powershell
+.\.venv\Scripts\python.exe optimized.py
+```
+
+### Preliminary 8-Question Live Smoke-Test Results
+
+> **Note:** These are **preliminary smoke-test results** on 8 representative questions using `gemini-3.5-flash-lite` and a fresh `ResponseCache`, **not** the official 15-question benchmark results.
+
+| Metric | Preliminary Smoke-Test Value |
+|---|---:|
+| Appropriate & grounded responses | 8 / 8 |
+| Logical LLM calls (`bm25_llm`) | 5 |
+| API-free responses (`order_status`, `no_context`, `cache_hit`) | 3 (1 each) |
+| Total input tokens | 1,292 |
+| Total billable output tokens | 199 |
+| Average input tokens / LLM call | 258.40 |
+| Average input tokens across all 8 questions | 161.50 |
+| Cache hits | 1 (repeated Q8) |
+| Reported cache stats (original live run) | `{'size': 2, 'hits': 1, 'misses': 6}` |
+| Post-fix cache stats (mocked workload) | `{'size': 2, 'hits': 1, 'misses': 4}` |
+
+### Known Limitations & Engineering Trade-Offs
+
+- **Cache miss counting fix:** In the original live smoke test, `ResponseCache.get()` incremented `misses` before checking `is_cache_eligible(question)`, causing Q3 (medical) and Q7 (complaint) to be counted as misses (`misses: 6`). Both [optimized.py](optimized.py) and [response_cache.py](response_cache.py) now enforce `not medical and is_cache_eligible(question)` before incrementing stats or performing a lookup; reproducing the same 8-question workload with mocked LLM responses records `{'size': 2, 'hits': 1, 'misses': 4}` while preserving the original live smoke-test measurements above.
+- **Keyword-based routing & eligibility:** `is_order_status_query()` and `is_cache_eligible()` use conservative lexical rules rather than an ML intent classifier, trading occasional LLM fallbacks on unusual phrasings for zero false-positive bypasses or unsafe caching.
+- **Unanswerable in-domain queries:** Queries that share generic terms like `"coffee"` (e.g., decaffeinated coffee) still retrieve low-scoring KB entries (`bm25_llm`) rather than `no_context`, relying on `OPTIMIZED_SYSTEM_PROMPT` to refuse fabrication.
+- **Single-pass benchmark caching:** `run_benchmark()` starts with an empty cache, so a single pass over 15 distinct questions in `eval/questions.txt` will not register cache hits.
+
 ## Windows Setup (PowerShell)
 
 > **Note:** If PowerShell script execution policy blocks `npm.ps1`, use `npm.cmd` instead of `npm`.
@@ -171,7 +249,7 @@ The frontend dev server runs at `http://localhost:5173`.
 
 ### Backend Tests
 
-From the project root (12 passing automated tests across `tests/test_baseline.py`, `tests/test_health.py`, and `tests/test_knowledge_base.py`):
+From the project root (98 passing automated tests across `tests/test_baseline.py`, `tests/test_health.py`, `tests/test_knowledge_base.py`, `tests/test_optimized.py`, `tests/test_response_cache.py`, `tests/test_retrieval.py`, and `tests/test_routing.py`):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
