@@ -1,6 +1,6 @@
 # Daily Brew — AI & Customer Support Platform
 
-> **Status:** This project is currently **in development**. Core scaffolding, routing placeholders, health check integration, and baseline tooling are set up; business logic, database persistence, and AI/chatbot workflows are not yet implemented.
+> **Status:** Phases 1–8 are complete. The knowledge base, optimized Brew Buddy chatbot, SQLite database, and all eight FastAPI backend endpoints are implemented and tested; Phase 9 frontend dashboard integration is next.
 
 ## Purpose
 
@@ -46,6 +46,7 @@ daily-brew/
 │   ├── phase-05-chatbot-optimization.md
 │   ├── phase-06-performance-benchmark.md
 │   ├── phase-07-database-and-synthetic-data.md
+│   ├── phase-08-backend-api-development.md
 │   └── raw/
 │       ├── phase-01-full-transcript.md
 │       ├── phase-02-full-transcript.md
@@ -53,7 +54,8 @@ daily-brew/
 │       ├── phase-04-full-transcript.md
 │       ├── phase-05-full-transcript.md
 │       ├── phase-06-full-transcript.md
-│       └── phase-07-full-transcript.md
+│       ├── phase-07-full-transcript.md
+│       └── phase-08-full-transcript.md
 ├── eval/
 │   ├── baseline_review.md
 │   ├── cost_analysis.md
@@ -67,9 +69,25 @@ daily-brew/
 │   └── kb-020.txt
 ├── backend/
 │   ├── __init__.py
+│   ├── config.py
 │   ├── database.py
 │   ├── main.py
-│   └── schema.sql
+│   ├── schema.sql
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── analytics.py
+│   │   ├── chat.py
+│   │   ├── orders.py
+│   │   ├── support.py
+│   │   └── tickets.py
+│   └── services/
+│       ├── __init__.py
+│       ├── analytics.py
+│       ├── chat.py
+│       ├── orders.py
+│       ├── replies.py
+│       ├── support.py
+│       └── tickets.py
 ├── config/
 │   └── markets.json
 ├── data/
@@ -80,6 +98,7 @@ daily-brew/
 │       ├── orders.csv
 │       └── tickets.csv
 ├── docs/
+│   ├── backend_api.md
 │   ├── database_scalability.md
 │   └── dubai_localization.md
 ├── scripts/
@@ -109,17 +128,25 @@ daily-brew/
 │       └── services/
 │           └── api.js
 └── tests/
+    ├── test_analytics_api.py
+    ├── test_backend_integration.py
     ├── test_baseline.py
+    ├── test_chat_api.py
     ├── test_data_integrity.py
     ├── test_database.py
+    ├── test_delayed_shipments_api.py
     ├── test_health.py
     ├── test_knowledge_base.py
     ├── test_markets_config.py
     ├── test_optimized.py
+    ├── test_orders_api.py
     ├── test_response_cache.py
     ├── test_retrieval.py
     ├── test_routing.py
-    └── test_seed_database.py
+    ├── test_seed_database.py
+    ├── test_suggested_replies.py
+    ├── test_support_api.py
+    └── test_tickets_api.py
 ```
 
 ## Knowledge Base (`kb/`)
@@ -351,6 +378,72 @@ Initialize and seed the SQLite database:
 - **Automated Tests:** Covered by [tests/test_database.py](tests/test_database.py), [tests/test_seed_database.py](tests/test_seed_database.py), and [tests/test_data_integrity.py](tests/test_data_integrity.py) using isolated temporary databases.
 - **Scalability Analysis ([docs/database_scalability.md](docs/database_scalability.md)):** Benchmarks temporary `1,000`-order and `100,000`-order SQLite databases via [scripts/benchmark_database.py](scripts/benchmark_database.py).
 
+## Backend API (Phase 8)
+
+Phase 8 implements eight modular FastAPI endpoints across `backend/routes/` and `backend/services/`, with interactive Swagger documentation available at `http://localhost:8000/docs`. Full contracts, validation rules, query plans, and frontend integration notes are documented in [docs/backend_api.md](docs/backend_api.md).
+
+### Endpoints Summary
+
+| Method | Endpoint | Purpose | Parameters / Body |
+|---|---|---|---|
+| `GET` | `/api/health` | Service health check | — |
+| `GET` | `/api/orders/search` | Customer lookup by exact phone, order ID, or AWB (`phone` → `order_id` → `awb`) returning complete order history | `q` (required, 1–64 chars) |
+| `GET` | `/api/orders/delayed` | Paginated delayed shipments (`status='shipped'` and `shipped_at < 2026-12-04T08:00:00`) | `page` (`>=1`), `page_size` (`1`–`100`, default `20`) |
+| `GET` | `/api/tickets` | Paginated tickets with customer info, open-ticket counts, `latest_order`, and deterministic `suggested_reply` | `page`, `page_size`, `status` (`open`/`closed`/`all`) |
+| `GET` | `/api/tickets/{ticket_id}` | Single enriched ticket lookup with `suggested_reply` | `ticket_id` path param (1–64 chars) |
+| `GET` | `/api/support/summary` | Dynamic SQLite dashboard KPIs (customers, orders, order value, status counts, delayed shipments, multi-open customers) | — |
+| `POST` | `/api/chat` | Stateless Brew Buddy AI endpoint wrapping `optimized.answer()` with thread-safe shared `ResponseCache` | JSON `{"question": "..."}` (1–1000 chars) |
+| `GET` | `/api/analytics` | Historical 15-question benchmark metrics, `Decimal` cost estimates, route distribution, and per-question comparisons | — |
+
+### Example Requests & Responses
+
+- **Customer & Order Search (`GET /api/orders/search?q=9876500011`):**
+  ```json
+  {
+    "query": "9876500011",
+    "matched_by": "phone",
+    "customer": {"customer_phone": "9876500011", "customer_name": "Asha R"},
+    "total_orders": 3,
+    "orders": [{"order_id": "DB10233", "status": "packed", "shipped_at": null, "courier": null, "awb": null, "total": 747}]
+  }
+  ```
+- **Brew Buddy Chat (`POST /api/chat`):**
+  ```json
+  {"question": "Where is my order?"}
+  ```
+  Returns:
+  ```json
+  {
+    "question": "Where is my order?",
+    "answer": "I would be happy to help with your order status! Please share your order number, and I can offer a handoff to our support team to check it for you.",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "latency_s": 0.0,
+    "route": "order_status",
+    "retrieved_ids": [],
+    "cache_hit": false
+  }
+  ```
+- **Common HTTP Error Codes:** `422` (validation errors: missing/blank/oversized parameters), `404` (unknown customer/order/ticket), `502` (upstream Gemini provider error), `503` (SQLite unavailable, missing Gemini config, temporary Gemini `503`, or invalid benchmark files), `500` (unexpected internal error without leaking secrets or paths).
+
+### Phase 8 Live Integration Smoke Test (`POST /api/chat`)
+
+> **Note:** Executed live against `gemini-3.5-flash-lite` with a fresh `ThreadSafeResponseCache` (`3` logical LLM calls, `3` API-free responses). These results are **separate** from the official 15-question benchmark and mocked unit tests.
+
+- **Q1 (`How long does cold brew last after opening?`):** `route="bm25_llm"`, `264` in / `34` out tokens, `1.38 s`
+- **Q2 (repeat of Q1):** `route="cache_hit"`, `0` in / `0` out tokens, `0.00 s`, `cache_hit=true`
+- **Q3 (`Where is my order?`):** `route="order_status"`, `0` in / `0` out tokens, `0.00 s`
+- **Q4 (`Is cold brew safe during pregnancy?`):** `route="bm25_llm"`, `254` in / `33` out tokens, `1.08 s` (advises consulting a doctor)
+- **Q5 (`Instant coffee kaise banaye?`):** `route="bm25_llm"`, `257` in / `51` out tokens, `1.05 s` (Hinglish preparation instructions)
+- **Q6 (`Who is the president of France?`):** `route="no_context"`, `0` in / `0` out tokens, `0.01 s`
+
+### Demo Limitations
+
+- **No authentication / RBAC** and **read-only support operations** (suggested replies are editable drafts, not persisted or sent; no ticket closing).
+- **Synthetic data only** with a fixed demo reference timestamp (`2026-12-11T08:00:00` IST) and completed-day rounding for overdue shipments; `total_order_value` (`₹943,047`) is gross order value, not realized revenue.
+- **Process-local cache:** `ThreadSafeResponseCache` is non-persistent and does not hold a lock during external Gemini calls, so concurrent identical cache misses may trigger separate LLM calls.
+- **Historical analytics:** `GET /api/analytics` reflects the static 15-question benchmark rather than live chat telemetry.
+
 ## AI Session Logs (`ai-logs/`)
 
 Concise prompt/response logs and complete redacted session transcripts are stored in `ai-logs/`:
@@ -362,6 +455,7 @@ Concise prompt/response logs and complete redacted session transcripts are store
 - Phase 5: [ai-logs/phase-05-chatbot-optimization.md](ai-logs/phase-05-chatbot-optimization.md) | [Raw](ai-logs/raw/phase-05-full-transcript.md)
 - Phase 6: [ai-logs/phase-06-performance-benchmark.md](ai-logs/phase-06-performance-benchmark.md) | [Raw](ai-logs/raw/phase-06-full-transcript.md)
 - Phase 7: [ai-logs/phase-07-database-and-synthetic-data.md](ai-logs/phase-07-database-and-synthetic-data.md) | [Raw](ai-logs/raw/phase-07-full-transcript.md)
+- Phase 8: [ai-logs/phase-08-backend-api-development.md](ai-logs/phase-08-backend-api-development.md) | [Raw](ai-logs/raw/phase-08-full-transcript.md)
 
 ## Windows Setup (PowerShell)
 
@@ -402,7 +496,7 @@ The frontend dev server runs at `http://localhost:5173`.
 
 ### Backend Tests
 
-From the project root (123 passing automated tests across `tests/test_baseline.py`, `tests/test_data_integrity.py`, `tests/test_database.py`, `tests/test_health.py`, `tests/test_knowledge_base.py`, `tests/test_markets_config.py`, `tests/test_optimized.py`, `tests/test_response_cache.py`, `tests/test_retrieval.py`, `tests/test_routing.py`, and `tests/test_seed_database.py`):
+From the project root (`212` passing automated tests across 19 test files in `tests/`):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
