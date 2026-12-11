@@ -15,7 +15,7 @@ Daily Brew is an AI & Customer Support Platform that pairs a customer-facing AI 
 
 - **Frontend:** React.js, Vite, Tailwind CSS, React Router DOM, Lucide React
 - **Backend:** Python, FastAPI, Uvicorn, python-dotenv
-- **Database:** SQLite *(planned)*
+- **Database:** SQLite (`data/daily_brew.db`, built-in `sqlite3`)
 - **Retrieval:** BM25 retrieval (`rank-bm25`)
 - **AI / LLM:** Google Gemini API (`gemini-3.5-flash-lite`) via the official `google-genai` Python SDK and environment variables
 - **Testing & Linting:** Pytest, FastAPI `TestClient` (`httpx`), ESLint
@@ -45,13 +45,15 @@ daily-brew/
 │   ├── phase-04-evaluation-dataset.md
 │   ├── phase-05-chatbot-optimization.md
 │   ├── phase-06-performance-benchmark.md
+│   ├── phase-07-database-and-synthetic-data.md
 │   └── raw/
 │       ├── phase-01-full-transcript.md
 │       ├── phase-02-full-transcript.md
 │       ├── phase-03-full-transcript.md
 │       ├── phase-04-full-transcript.md
 │       ├── phase-05-full-transcript.md
-│       └── phase-06-full-transcript.md
+│       ├── phase-06-full-transcript.md
+│       └── phase-07-full-transcript.md
 ├── eval/
 │   ├── baseline_review.md
 │   ├── cost_analysis.md
@@ -65,11 +67,26 @@ daily-brew/
 │   └── kb-020.txt
 ├── backend/
 │   ├── __init__.py
-│   └── main.py
+│   ├── database.py
+│   ├── main.py
+│   └── schema.sql
 ├── config/
 │   └── markets.json
+├── data/
+│   ├── generated/
+│   │   ├── orders.csv
+│   │   └── tickets.csv
+│   └── samples/
+│       ├── orders.csv
+│       └── tickets.csv
 ├── docs/
+│   ├── database_scalability.md
 │   └── dubai_localization.md
+├── scripts/
+│   ├── benchmark_database.py
+│   ├── generate_orders.py
+│   ├── generate_tickets.py
+│   └── seed_database.py
 ├── frontend/
 │   ├── .env.example
 │   ├── .gitignore
@@ -93,13 +110,16 @@ daily-brew/
 │           └── api.js
 └── tests/
     ├── test_baseline.py
+    ├── test_data_integrity.py
+    ├── test_database.py
     ├── test_health.py
     ├── test_knowledge_base.py
     ├── test_markets_config.py
     ├── test_optimized.py
     ├── test_response_cache.py
     ├── test_retrieval.py
-    └── test_routing.py
+    ├── test_routing.py
+    └── test_seed_database.py
 ```
 
 ## Knowledge Base (`kb/`)
@@ -278,6 +298,71 @@ To prepare Brew Buddy for future expansion into Dubai (UAE) without altering exi
 - **Market Configuration ([config/markets.json](config/markets.json)):** Defines India (`IN`, default: `INR`, `₹`, `Asia/Kolkata`, `kb`) and UAE (`AE`: `AED`, `Asia/Dubai`, `en`/`ar`, `kb/ae`, Emirate/Makani address terminology) with configuration validation in [tests/test_markets_config.py](tests/test_markets_config.py).
 - **Architecture & Roadmap ([docs/dubai_localization.md](docs/dubai_localization.md)):** Documents English/Arabic language support, RTL (`dir="rtl"`) UI rendering, Arabic BM25 tokenization, per-market cache isolation, consistent medical safety rules, and which commercial details (AED pricing, delivery SLAs, VAT/tax policy, UAE support contacts) require business approval before implementation.
 
+## Part C — SQLite Database & Synthetic Data (Phase 7)
+
+Phase 7 establishes the persistent SQLite database and reproducible synthetic datasets for the Support Operations Dashboard (`/support`).
+
+### Original Samples & Synthetic Generation
+
+- **Original Assignment Samples:** Preserved verbatim in [data/samples/orders.csv](data/samples/orders.csv) (4 orders: `DB10231`–`DB10234`) and [data/samples/tickets.csv](data/samples/tickets.csv) (2 tickets: `T501`–`T502`).
+- **Reproducible Generators:** Both [scripts/generate_orders.py](scripts/generate_orders.py) and [scripts/generate_tickets.py](scripts/generate_tickets.py) use Python's standard library with `random.Random(42)` and a fixed reference timestamp of `2026-12-11T08:00:00` (Indian local time, IST).
+- **Synthetic `shipped_at` Assumption:** The original sample `orders.csv` has no `shipped_at` column. In [data/generated/orders.csv](data/generated/orders.csv), non-packed original orders (`DB10231`, `DB10232`, `DB10234`) receive a documented synthetic `shipped_at` (`+24 hours` from `created_at`) while `DB10233` (`packed`) has an empty `shipped_at`, leaving all original sample columns untouched.
+
+Regenerate both synthetic CSV datasets:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/generate_orders.py
+.\.venv\Scripts\python.exe scripts/generate_tickets.py
+```
+
+### SQLite Schema, Indexes & Idempotent Seeding
+
+- **Connection & Initialization ([backend/database.py](backend/database.py)):** Resolves the default database to `data/daily_brew.db` relative to the project root, enables `PRAGMA foreign_keys = ON;`, uses `sqlite3.Row`, and initializes idempotently via `init_db()`.
+- **Normalized Schema ([backend/schema.sql](backend/schema.sql)):**
+  - `customers` (`customer_phone` PK, `customer_name`)
+  - `orders` (`order_id` PK, `customer_phone` FK, `created_at`, `shipped_at`, `status`, `courier`, `awb` UNIQUE, `pincode`, `items`, `total`) with `CHECK` constraints for valid statuses, non-negative totals, `shipped_at >= created_at`, and `NULL` vs. non-null shipment fields for `packed` vs. non-packed orders.
+  - `tickets` (`ticket_id` PK, `customer_phone` FK, `created_at`, `channel`, `message`, `status`) with `CHECK` constraints for `channel` and `status`.
+- **Performance Indexes:**
+  - `idx_orders_customer_created` on `orders(customer_phone, created_at DESC)` — customer order history sorted newest-first
+  - `idx_orders_status_shipped` on `orders(status, shipped_at)` — delayed shipment filtering
+  - `idx_tickets_status_customer` on `tickets(status, customer_phone)` — multiple open-ticket detection
+  - `idx_tickets_status_created` on `tickets(status, created_at DESC)` — ticket queue sorting
+- **Transactional & Idempotent Import ([scripts/seed_database.py](scripts/seed_database.py)):** Imports customers → orders → tickets in a single transaction, converts empty shipment fields to SQL `NULL`, skips identical existing rows on re-run, and raises `ValueError` on conflicting records without overwriting data.
+
+Initialize and seed the SQLite database:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/seed_database.py
+```
+
+### Verified Default Database Statistics
+
+- **Customers:** `350`
+- **Orders:** `1,000` (`delivered: 600`, `shipped: 250`, `packed: 100`, `returned: 50`)
+- **Support Tickets:** `200` (`120` open, `80` closed)
+- **Customers with Multiple Open Tickets:** `29`
+- **Delayed Shipments (`shipped` &gt; 7 days at `2026-12-11T08:00:00`):** `111`
+- **Total Order Value:** `₹943,047`
+- **Orphaned Orders / Tickets:** `0`
+- **Database File Size (`data/daily_brew.db`):** `360,448` bytes
+
+### Database Validation & Scalability
+
+- **Automated Tests:** Covered by [tests/test_database.py](tests/test_database.py), [tests/test_seed_database.py](tests/test_seed_database.py), and [tests/test_data_integrity.py](tests/test_data_integrity.py) using isolated temporary databases.
+- **Scalability Analysis ([docs/database_scalability.md](docs/database_scalability.md)):** Benchmarks temporary `1,000`-order and `100,000`-order SQLite databases via [scripts/benchmark_database.py](scripts/benchmark_database.py).
+
+## AI Session Logs (`ai-logs/`)
+
+Concise prompt/response logs and complete redacted session transcripts are stored in `ai-logs/`:
+
+- Phase 1: [ai-logs/phase-01-initialization.md](ai-logs/phase-01-initialization.md) | [Raw](ai-logs/raw/phase-01-full-transcript.md)
+- Phase 2: [ai-logs/phase-02-knowledge-base.md](ai-logs/phase-02-knowledge-base.md) | [Raw](ai-logs/raw/phase-02-full-transcript.md)
+- Phase 3: [ai-logs/phase-03-baseline-chatbot.md](ai-logs/phase-03-baseline-chatbot.md) | [Raw](ai-logs/raw/phase-03-full-transcript.md)
+- Phase 4: [ai-logs/phase-04-evaluation-dataset.md](ai-logs/phase-04-evaluation-dataset.md) | [Raw](ai-logs/raw/phase-04-full-transcript.md)
+- Phase 5: [ai-logs/phase-05-chatbot-optimization.md](ai-logs/phase-05-chatbot-optimization.md) | [Raw](ai-logs/raw/phase-05-full-transcript.md)
+- Phase 6: [ai-logs/phase-06-performance-benchmark.md](ai-logs/phase-06-performance-benchmark.md) | [Raw](ai-logs/raw/phase-06-full-transcript.md)
+- Phase 7: [ai-logs/phase-07-database-and-synthetic-data.md](ai-logs/phase-07-database-and-synthetic-data.md) | [Raw](ai-logs/raw/phase-07-full-transcript.md)
+
 ## Windows Setup (PowerShell)
 
 > **Note:** If PowerShell script execution policy blocks `npm.ps1`, use `npm.cmd` instead of `npm`.
@@ -317,7 +402,7 @@ The frontend dev server runs at `http://localhost:5173`.
 
 ### Backend Tests
 
-From the project root (102 passing automated tests across `tests/test_baseline.py`, `tests/test_health.py`, `tests/test_knowledge_base.py`, `tests/test_markets_config.py`, `tests/test_optimized.py`, `tests/test_response_cache.py`, `tests/test_retrieval.py`, and `tests/test_routing.py`):
+From the project root (123 passing automated tests across `tests/test_baseline.py`, `tests/test_data_integrity.py`, `tests/test_database.py`, `tests/test_health.py`, `tests/test_knowledge_base.py`, `tests/test_markets_config.py`, `tests/test_optimized.py`, `tests/test_response_cache.py`, `tests/test_retrieval.py`, `tests/test_routing.py`, and `tests/test_seed_database.py`):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v

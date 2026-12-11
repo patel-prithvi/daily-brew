@@ -1,0 +1,201 @@
+ticket_id,customer_phone,created_at,channel,message,status
+T501,9876500011,2026-11-26T11:00:00,whatsapp,where is my order??,open
+T502,9876500033,2026-11-26T12:30:00,email,"I never got my coffee, refund please",open
+T503,9876500180,2026-12-10T03:00:36,whatsapp,Mera parcel DB11158 kab tak aayega?,open
+T504,9876500440,2026-12-11T06:46:05,whatsapp,Where is my order DB10699? Looking forward to receiving it.,open
+T505,9876500231,2026-11-30T18:40:56,whatsapp,Order DB11188 delivered dikha raha hai par mujhe coffee nahi mili!,closed
+T506,9876500223,2026-11-22T02:14:19,email,"Hi, could you share the tracking link for order DB10615 via Ecom Express?",closed
+T507,9876500022,2026-12-04T21:10:19,whatsapp,I already reported a damaged item in DB10232; when will my refund be processed?,open
+T508,9876500262,2026-11-18T16:38:33,email,I already reported a damaged item in DB10294; when will my refund be processed?,closed
+T509,9876500108,2026-10-14T14:16:03,whatsapp,My coffee bottle in order DB11028 arrived leaking everywhere! Very disappointed.,open
+T510,9876500168,2026-11-16T15:11:38,email,Why was DB10488 returned without attempting delivery? Please refund asap.,open
+T511,9876500105,2026-12-09T14:08:21,email,Hello! Could you share an update on when order DB10840 will leave your warehouse?,open
+T512,9876500011,2026-12-05T18:18:44,email,"Hi, my order DB10233 is still showing as packed. When will it be dispatched?",closed
+T513,9876500022,2026-11-26T05:34:49,email,I already reported a damaged item in DB10232; when will my refund be processed?,closed
+T514,9876500422,2026-11-29T22:40:10,email,Order DB10761 delivered dikha raha hai par mujhe coffee nahi mili!,open
+T515,9876500214,2026-11-18T01:22:35,whatsapp,My shipment DB11031 (AWB DT449718) has been stuck in transit for days. Please escalate!,open
+T516,9876500201,2026-11-07T06:57:24,web,My order DB10393 was marked returned. When will I get my refund?,open
+T517,9876500120,2026-12-08T07:35:45,whatsapp,"Mera order DB10529 abhi tak packed hi hai, kab ship hoga?",open
+T518,9876500133,2026-11-07T22:44:34,whatsapp,I received the wrong items in order DB10248. Can you arrange a replacement?,open
+T519,9876500406,2026-12-10T18:25:55,web,Mera parcel DB11146 kab tak aayega?,open
+T520,9876500222,2026-11-08T04:44:01,web,I already reported a damaged item in DB10512; when will my refund be processed?,open
+T521,9876500209,2026-10-01T02:35:52,whatsapp,"Order DB11006 mein galat product aa gaya hai, please check.",closed
+T522,9876500247,2026-12-08T20:43:13,email,"Order DB10743 BlueDart se ship hua hai, tracking update kahan dekh sakte hain?",open
+T523,9876500288,2026-10-14T04:59:07,whatsapp,"Order DB10541 mein galat product aa gaya hai, please check.",closed
+T524,9876500379,2026-10-21T09:53:57,whatsapp,"Tracking says DB10803 is delivered, but I never received my package!",open
+T525,9876500233,2026-12-08T12:22:23,whatsapp,I already reported a damaged item in DB10353; when will my refund be processed?,open
+T526,9876500120,2026-12-08T22:31:21,whatsapp,"Mera order DB10529 abhi tak packed hi hai, kab ship hoga?",open
+T527,9876500108,2026-10-13T06:57:07,whatsapp,Order DB11028 delivered dikha raha hai par mujhe coffee nahi mili!,open
+T528,9876500137,2026-12-10T13:32:24,whatsapp,I already reported a damaged item in DB10821; when will my refund be processed?,open
+T529,9876500144,2026-11-16T05:55:15,web,"Hi, could you share the tracking link for order DB10377 via BlueDart?",open
+T530,9876500373,2026-12-11T04:06:56,email,Just checking the delivery ETA for my order DB11072 (AWB BD760140).,closed
+T531,9876500428,2026-12-10T22:44:49,web,Where is my order DB10882? Looking forward to receiving it.,open
+T532,9876500422,2026-11-27T07:45:15,whatsapp,My coffee bottle in order DB10761 arrived leaking everywhere! Very disappointed.,open
+T533,9876500446,2026-11-14T17:26:44,email,Why was DB11051 returned without attempting delivery? Please refund asap.,closed
+T534,9876500143,2026-11-17T01:36:05,email,Order DB10637 kab pahunchega? Bahut late ho gaya hai!,closed
+T535,9876500137,2026-12-08T20:21:05,whatsapp,I received the wrong items in order DB10821. Can you arrange a replacement?,open
+T536,9876500104,2026-10-25T08:42:19,whatsapp,"Order DB10419 mein galat product aa gaya hai, please check.",open
+T537,9876500234,2026-11-30T11:29:31,email,I already reported a damaged item in DB10446; when will my refund be processed?,closed
+T538,9876500108,2026-10-20T22:45:38,email,"Order DB11028 mein galat product aa gaya hai, please check.",open
+T539,9876500356,2026-12-10T14:01:39,whatsapp,"Order DB10938 DTDC se ship hua hai, tracking update kahan dekh sakte hain?",closed
+T540,9876500336,2026-10-11T14:41:45,email,"Order DB10694 mein galat product aa gaya hai, please check.",closed
+T541,9876500225,2026-12-08T10:31:43,web,I received the wrong items in order DB10960. Can you arrange a replacement?,closed
+T542,9876500425,2026-11-29T22:01:45,whatsapp,Why was DB10901 returned without attempting delivery? Please refund asap.,closed
+T543,9876500132,2026-12-06T05:24:59,whatsapp,Received DB11020 with a damaged and leaking bottle. I have photos—please help.,open
+T544,9876500146,2026-10-24T06:32:13,email,"Mera order DB11127 return ho gaya hai, paisa wapas kab tak aayega?",open
+T545,9876500115,2026-12-09T07:43:05,email,"Order DB10841 cancel karna hai, abhi tak ship nahi hua hai.",open
+T546,9876500263,2026-11-22T20:36:32,web,My shipment DB10363 (AWB DL284308) has been stuck in transit for days. Please escalate!,open
+T547,9876500102,2026-12-09T23:39:36,whatsapp,I already reported a damaged item in DB10432; when will my refund be processed?,open
+T548,9876500033,2026-12-09T15:53:09,email,"Hi, could you share the tracking link for order DB10550 via DTDC?",open
+T549,9876500201,2026-11-09T17:24:25,whatsapp,"Mera order DB10393 return ho gaya hai, paisa wapas kab tak aayega?",open
+T550,9876500418,2026-12-10T23:55:35,whatsapp,I already reported a damaged item in DB10773; when will my refund be processed?,open
+T551,9876500239,2026-12-10T10:01:29,whatsapp,Where is my order DB10742? Looking forward to receiving it.,open
+T552,9876500282,2026-12-09T14:42:22,email,Just checking the delivery ETA for my order DB10713 (AWB BD407823).,open
+T553,9876500232,2026-11-20T16:15:50,whatsapp,I already reported a damaged item in DB11214; when will my refund be processed?,open
+T554,9876500115,2026-12-07T00:16:56,email,"Mera order DB10841 abhi tak packed hi hai, kab ship hoga?",open
+T555,9876500313,2026-10-21T22:33:21,whatsapp,Order DB10796 delivered dikha raha hai par mujhe coffee nahi mili!,closed
+T556,9876500102,2026-12-10T23:16:45,web,"Tracking says DB10432 is delivered, but I never received my package!",closed
+T557,9876500446,2026-12-10T07:39:20,whatsapp,"Order DB10492 mein galat product aa gaya hai, please check.",open
+T558,9876500102,2026-12-10T20:41:12,whatsapp,"Order DB10432 mein galat product aa gaya hai, please check.",open
+T559,9876500347,2026-12-01T09:41:03,whatsapp,Order DB11075 delivered dikha raha hai par mujhe coffee nahi mili!,closed
+T560,9876500403,2026-12-10T18:25:57,whatsapp,"Hi, my order DB10271 is still showing as packed. When will it be dispatched?",closed
+T561,9876500413,2026-12-10T23:03:15,whatsapp,Mera parcel DB11035 kab tak aayega?,open
+T562,9876500292,2026-11-30T04:41:59,email,I already reported a damaged item in DB10656; when will my refund be processed?,closed
+T563,9876500151,2026-10-25T17:21:53,whatsapp,Checking on the refund status for my returned order DB10263.,closed
+T564,9876500273,2026-12-11T07:26:06,email,Just checking the delivery ETA for my order DB10510 (AWB EE333365).,open
+T565,9876500106,2026-12-09T04:47:02,whatsapp,"Why is DB11205 taking so long? If it's lost with Ecom Express, please issue a refund.",open
+T566,9876500175,2026-12-11T01:57:21,web,"Order DB11198 DTDC se ship hua hai, tracking update kahan dekh sakte hain?",closed
+T567,9876500148,2026-12-11T03:25:19,whatsapp,"Mera order DB10747 abhi tak packed hi hai, kab ship hoga?",open
+T568,9876500204,2026-09-30T04:11:32,email,I received the wrong items in order DB10540. Can you arrange a replacement?,open
+T569,9876500299,2026-12-11T04:13:28,whatsapp,Received DB10725 with a damaged and leaking bottle. I have photos—please help.,closed
+T570,9876500104,2026-10-22T15:06:49,email,Order DB10419 delivered dikha raha hai par mujhe coffee nahi mili!,open
+T571,9876500286,2026-12-06T00:10:53,whatsapp,Hello! Could you share an update on when order DB10727 will leave your warehouse?,open
+T572,9876500349,2026-10-05T14:52:26,whatsapp,Checking on the refund status for my returned order DB10453.,closed
+T573,9876500205,2026-12-07T11:34:34,email,Where is my order DB10756? Looking forward to receiving it.,closed
+T574,9876500102,2026-12-10T08:58:39,whatsapp,I received the wrong items in order DB10432. Can you arrange a replacement?,open
+T575,9876500291,2026-12-09T07:16:47,whatsapp,Order DB10804 delivered dikha raha hai par mujhe coffee nahi mili!,open
+T576,9876500101,2026-12-09T07:32:25,whatsapp,Hello! Could you share an update on when order DB10685 will leave your warehouse?,open
+T577,9876500291,2026-12-10T16:43:03,whatsapp,I already reported a damaged item in DB10804; when will my refund be processed?,open
+T578,9876500282,2026-12-05T20:12:45,whatsapp,Please cancel my order DB10877 before dispatch if possible.,closed
+T579,9876500352,2026-11-28T06:37:59,web,I already reported a damaged item in DB10533; when will my refund be processed?,closed
+T580,9876500100,2026-12-10T17:52:05,email,"Order DB10810 mein galat product aa gaya hai, please check.",open
+T581,9876500153,2026-11-14T09:42:27,whatsapp,Received DB11055 with a damaged and leaking bottle. I have photos—please help.,closed
+T582,9876500316,2026-11-23T21:21:25,whatsapp,"Order DB10302 mein galat product aa gaya hai, please check.",closed
+T583,9876500168,2026-11-23T06:31:03,email,Checking on the refund status for my returned order DB10488.,open
+T584,9876500011,2026-11-28T11:30:54,web,Hello! Could you share an update on when order DB10233 will leave your warehouse?,open
+T585,9876500168,2026-10-21T03:39:08,email,"Order DB10651 mein galat product aa gaya hai, please check.",closed
+T586,9876500426,2026-10-16T11:57:20,email,Order DB11086 delivered dikha raha hai par mujhe coffee nahi mili!,closed
+T587,9876500258,2026-12-07T10:18:36,whatsapp,"Order DB10899 BlueDart se ship hua hai, tracking update kahan dekh sakte hain?",closed
+T588,9876500113,2026-12-08T13:28:58,whatsapp,"Hi, could you share the tracking link for order DB10255 via BlueDart?",open
+T589,9876500120,2026-12-08T04:38:17,email,"Order DB10529 cancel karna hai, abhi tak ship nahi hua hai.",open
+T590,9876500179,2026-11-12T15:02:05,whatsapp,"Tracking says DB11206 is delivered, but I never received my package!",closed
+T591,9876500249,2026-09-30T12:36:04,email,"Tracking says DB10871 is delivered, but I never received my package!",closed
+T592,9876500188,2026-11-13T22:48:40,whatsapp,My order DB11211 was marked returned. When will I get my refund?,open
+T593,9876500198,2026-11-05T07:57:40,web,Order DB10256 delivered dikha raha hai par mujhe coffee nahi mili!,closed
+T594,9876500380,2026-09-17T13:38:48,whatsapp,Received DB10879 with a damaged and leaking bottle. I have photos—please help.,closed
+T595,9876500144,2026-11-17T08:07:02,email,Mera parcel DB10377 kab tak aayega?,open
+T596,9876500178,2026-12-11T00:17:12,whatsapp,My coffee bottle in order DB10809 arrived leaking everywhere! Very disappointed.,closed
+T597,9876500371,2026-12-07T14:02:11,email,Where is my order DB10582? Looking forward to receiving it.,open
+T598,9876500329,2026-10-09T14:26:42,whatsapp,"Tracking says DB10559 is delivered, but I never received my package!",closed
+T599,9876500387,2026-12-08T06:04:27,whatsapp,"Mera order DB10816 abhi tak packed hi hai, kab ship hoga?",closed
+T600,9876500302,2026-09-26T05:16:10,whatsapp,I already reported a damaged item in DB10988; when will my refund be processed?,closed
+T601,9876500160,2026-12-04T02:01:25,web,I received the wrong items in order DB10338. Can you arrange a replacement?,open
+T602,9876500445,2026-10-30T09:32:56,email,My coffee bottle in order DB11135 arrived leaking everywhere! Very disappointed.,closed
+T603,9876500142,2026-11-24T13:01:04,whatsapp,My shipment DB11132 (AWB DT193563) has been stuck in transit for days. Please escalate!,open
+T604,9876500424,2026-10-30T20:45:54,email,My coffee bottle in order DB10407 arrived leaking everywhere! Very disappointed.,open
+T605,9876500432,2026-10-14T12:05:05,web,"Tracking says DB10771 is delivered, but I never received my package!",closed
+T606,9876500100,2026-12-10T18:55:27,web,"Order DB10810 mein galat product aa gaya hai, please check.",open
+T607,9876500105,2026-12-10T11:51:01,email,"Order DB10840 cancel karna hai, abhi tak ship nahi hua hai.",open
+T608,9876500353,2026-12-09T05:01:41,web,My coffee bottle in order DB10592 arrived leaking everywhere! Very disappointed.,closed
+T609,9876500121,2026-12-11T06:46:44,whatsapp,Just checking the delivery ETA for my order DB10621 (AWB BD451801).,closed
+T610,9876500367,2026-11-02T21:59:26,web,Order DB10858 shipped over a week ago via BlueDart (BD119527) and still hasn't arrived! This is ridiculous.,closed
+T611,9876500332,2026-12-09T15:28:17,web,Mera parcel DB10819 kab tak aayega?,open
+T612,9876500209,2026-10-15T14:52:22,email,Checking on the refund status for my returned order DB10813.,open
+T613,9876500167,2026-11-21T06:21:34,whatsapp,My coffee bottle in order DB10798 arrived leaking everywhere! Very disappointed.,closed
+T614,9876500123,2026-12-03T14:47:10,whatsapp,Please cancel my order DB10282 before dispatch if possible.,open
+T615,9876500103,2026-12-10T03:17:01,whatsapp,Just checking the delivery ETA for my order DB10414 (AWB BD156778).,open
+T616,9876500205,2026-12-08T05:33:25,email,Just checking the delivery ETA for my order DB10756 (AWB EE601602).,closed
+T617,9876500233,2026-09-20T08:44:46,whatsapp,Received DB11082 with a damaged and leaking bottle. I have photos—please help.,closed
+T618,9876500107,2026-12-10T15:10:37,email,Order DB10520 delivered dikha raha hai par mujhe coffee nahi mili!,open
+T619,9876500129,2026-11-15T09:03:08,email,Received DB11057 with a damaged and leaking bottle. I have photos—please help.,closed
+T620,9876500271,2026-12-10T08:07:20,whatsapp,Please cancel my order DB10443 before dispatch if possible.,closed
+T621,9876500109,2026-10-19T16:09:07,whatsapp,Mera parcel DB10815 kab tak aayega?,open
+T622,9876500103,2026-12-10T06:46:06,email,"Hi, could you share the tracking link for order DB10414 via BlueDart?",open
+T623,9876500435,2026-12-10T08:41:11,email,"Hi, could you share the tracking link for order DB11060 via Delhivery?",open
+T624,9876500213,2026-12-10T05:54:40,web,I received the wrong items in order DB10581. Can you arrange a replacement?,open
+T625,9876500402,2026-10-28T21:45:02,email,My coffee bottle in order DB10793 arrived leaking everywhere! Very disappointed.,closed
+T626,9876500109,2026-10-21T17:41:01,whatsapp,Order DB10815 shipped over a week ago via DTDC (DT264660) and still hasn't arrived! This is ridiculous.,open
+T627,9876500180,2026-12-10T11:26:30,whatsapp,Where is my order DB11158? Looking forward to receiving it.,open
+T628,9876500331,2026-12-10T09:03:14,whatsapp,"Order DB10992 cancel karna hai, abhi tak ship nahi hua hai.",closed
+T629,9876500149,2026-12-07T18:41:46,email,Just checking the delivery ETA for my order DB10544 (AWB DT844321).,open
+T630,9876500370,2026-12-08T04:11:12,whatsapp,"Tracking says DB10636 is delivered, but I never received my package!",open
+T631,9876500319,2026-11-23T22:53:02,whatsapp,Order DB10862 delivered dikha raha hai par mujhe coffee nahi mili!,closed
+T632,9876500329,2026-12-09T09:26:58,whatsapp,I received the wrong items in order DB11230. Can you arrange a replacement?,open
+T633,9876500235,2026-12-04T06:14:37,whatsapp,"Hi, my order DB10412 is still showing as packed. When will it be dispatched?",open
+T634,9876500445,2026-11-04T08:56:08,email,I already reported a damaged item in DB10416; when will my refund be processed?,closed
+T635,9876500105,2026-12-10T14:07:04,whatsapp,"Hi, my order DB10840 is still showing as packed. When will it be dispatched?",open
+T636,9876500146,2026-10-29T00:05:07,whatsapp,Checking on the refund status for my returned order DB11127.,open
+T637,9876500184,2026-12-09T16:51:57,whatsapp,Where is my order DB10719? Looking forward to receiving it.,open
+T638,9876500231,2026-12-11T04:50:50,whatsapp,Where is my order DB11019? Looking forward to receiving it.,closed
+T639,9876500146,2026-10-24T19:05:52,whatsapp,My order DB11127 was marked returned. When will I get my refund?,open
+T640,9876500188,2026-11-09T01:51:30,web,Why was DB11211 returned without attempting delivery? Please refund asap.,closed
+T641,9876500022,2026-11-24T16:22:17,web,"Tracking says DB10232 is delivered, but I never received my package!",open
+T642,9876500154,2026-10-29T22:42:18,email,Received DB10366 with a damaged and leaking bottle. I have photos—please help.,closed
+T643,9876500247,2026-12-09T05:08:42,whatsapp,I received the wrong items in order DB11089. Can you arrange a replacement?,closed
+T644,9876500356,2026-11-24T17:35:20,email,Order DB10630 shipped over a week ago via DTDC (DT746781) and still hasn't arrived! This is ridiculous.,closed
+T645,9876500290,2026-12-10T23:39:37,web,"Hi, my order DB10818 is still showing as packed. When will it be dispatched?",open
+T646,9876500144,2026-11-19T14:31:32,email,"Hi, could you share the tracking link for order DB10377 via BlueDart?",open
+T647,9876500170,2026-10-13T23:22:34,whatsapp,I received the wrong items in order DB10851. Can you arrange a replacement?,closed
+T648,9876500418,2026-11-30T05:48:26,whatsapp,Received DB10759 with a damaged and leaking bottle. I have photos—please help.,closed
+T649,9876500245,2026-12-08T10:15:25,email,My shipment DB10884 (AWB EE200485) has been stuck in transit for days. Please escalate!,open
+T650,9876500142,2026-11-12T09:41:07,whatsapp,"Hi, could you share the tracking link for order DB11132 via DTDC?",open
+T651,9876500424,2026-10-30T22:03:36,email,My coffee bottle in order DB10407 arrived leaking everywhere! Very disappointed.,closed
+T652,9876500177,2026-11-11T08:28:22,whatsapp,Order DB10845 delivered dikha raha hai par mujhe coffee nahi mili!,closed
+T653,9876500110,2026-12-10T15:27:44,whatsapp,"Hi, could you share the tracking link for order DB10368 via BlueDart?",open
+T654,9876500112,2026-12-08T14:02:49,whatsapp,Mera parcel DB10442 kab tak aayega?,open
+T655,9876500033,2026-12-10T22:51:15,whatsapp,Just checking the delivery ETA for my order DB10550 (AWB DT769883).,open
+T656,9876500209,2026-10-11T08:17:18,whatsapp,Checking on the refund status for my returned order DB10813.,open
+T657,9876500294,2026-12-06T01:13:00,web,I received the wrong items in order DB10246. Can you arrange a replacement?,closed
+T658,9876500269,2026-12-07T03:13:40,whatsapp,"Tracking says DB10539 is delivered, but I never received my package!",open
+T659,9876500301,2026-10-25T12:26:57,email,I received the wrong items in order DB10728. Can you arrange a replacement?,closed
+T660,9876500175,2026-12-07T19:27:57,whatsapp,Hello! Could you share an update on when order DB10769 will leave your warehouse?,closed
+T661,9876500109,2026-10-14T19:08:52,web,"Hi, could you share the tracking link for order DB10815 via DTDC?",open
+T662,9876500216,2026-12-11T02:10:32,whatsapp,Mera parcel DB11099 kab tak aayega?,open
+T663,9876500110,2026-12-09T13:39:54,email,"Order DB10368 BlueDart se ship hua hai, tracking update kahan dekh sakte hain?",open
+T664,9876500209,2026-10-11T02:11:54,whatsapp,Checking on the refund status for my returned order DB10813.,open
+T665,9876500280,2026-12-08T05:11:14,web,"Hi, my order DB10822 is still showing as packed. When will it be dispatched?",open
+T666,9876500123,2026-12-07T02:43:19,whatsapp,Please cancel my order DB10282 before dispatch if possible.,open
+T667,9876500125,2026-12-10T13:15:18,email,Mera parcel DB10436 kab tak aayega?,open
+T668,9876500232,2026-11-22T12:48:12,email,My coffee bottle in order DB11214 arrived leaking everywhere! Very disappointed.,closed
+T669,9876500382,2026-12-01T22:07:22,web,I received the wrong items in order DB10290. Can you arrange a replacement?,open
+T670,9876500278,2026-10-12T11:29:00,whatsapp,My coffee bottle in order DB10593 arrived leaking everywhere! Very disappointed.,open
+T671,9876500155,2026-11-22T11:07:08,whatsapp,I already reported a damaged item in DB10961; when will my refund be processed?,closed
+T672,9876500408,2026-12-09T14:23:37,web,Where is my order DB10318? Looking forward to receiving it.,open
+T673,9876500195,2026-12-11T06:17:11,web,"Order DB10498 DTDC se ship hua hai, tracking update kahan dekh sakte hain?",open
+T674,9876500188,2026-11-15T11:40:42,whatsapp,Why was DB11211 returned without attempting delivery? Please refund asap.,open
+T675,9876500396,2026-10-23T07:57:45,email,Order DB11111 delivered dikha raha hai par mujhe coffee nahi mili!,closed
+T676,9876500201,2026-11-04T22:06:12,email,Why was DB10393 returned without attempting delivery? Please refund asap.,open
+T677,9876500333,2026-12-09T03:32:52,web,Received DB10937 with a damaged and leaking bottle. I have photos—please help.,open
+T678,9876500402,2026-09-15T12:43:13,web,I received the wrong items in order DB11032. Can you arrange a replacement?,closed
+T679,9876500384,2026-11-14T07:36:11,whatsapp,Where is my order DB10571? Looking forward to receiving it.,closed
+T680,9876500119,2026-12-11T01:36:39,whatsapp,Mera parcel DB11191 kab tak aayega?,open
+T681,9876500107,2026-12-06T01:54:58,whatsapp,"Tracking says DB10520 is delivered, but I never received my package!",open
+T682,9876500395,2026-11-05T16:27:00,web,My coffee bottle in order DB10828 arrived leaking everywhere! Very disappointed.,closed
+T683,9876500130,2026-12-09T19:07:29,whatsapp,"Order DB10465 Ecom Express se ship hua hai, tracking update kahan dekh sakte hain?",closed
+T684,9876500371,2026-12-08T01:05:47,whatsapp,Mera parcel DB10582 kab tak aayega?,closed
+T685,9876500417,2026-10-03T03:18:22,web,I received the wrong items in order DB10409. Can you arrange a replacement?,closed
+T686,9876500123,2026-12-10T11:11:42,web,"Hi, my order DB10282 is still showing as packed. When will it be dispatched?",open
+T687,9876500372,2026-12-10T19:49:06,whatsapp,Just checking the delivery ETA for my order DB10631 (AWB EE639915).,closed
+T688,9876500112,2026-12-09T08:14:32,web,"Hi, could you share the tracking link for order DB10442 via DTDC?",open
+T689,9876500258,2026-12-10T17:05:02,web,Just checking the delivery ETA for my order DB10640 (AWB DL538065).,closed
+T690,9876500408,2026-12-08T01:10:19,whatsapp,"Order DB10318 DTDC se ship hua hai, tracking update kahan dekh sakte hain?",closed
+T691,9876500101,2026-12-07T11:50:18,whatsapp,Hello! Could you share an update on when order DB10685 will leave your warehouse?,open
+T692,9876500101,2026-12-08T06:31:47,whatsapp,Please cancel my order DB10685 before dispatch if possible.,open
+T693,9876500357,2026-09-23T05:47:21,email,"Mera order DB10595 return ho gaya hai, paisa wapas kab tak aayega?",closed
+T694,9876500368,2026-12-10T03:17:52,whatsapp,"Order DB10565 Delhivery se ship hua hai, tracking update kahan dekh sakte hain?",closed
+T695,9876500110,2026-12-10T23:50:59,web,"Order DB10368 BlueDart se ship hua hai, tracking update kahan dekh sakte hain?",open
+T696,9876500291,2026-12-08T19:39:05,web,I already reported a damaged item in DB10804; when will my refund be processed?,open
+T697,9876500392,2026-11-18T17:36:33,whatsapp,"Tracking says DB11022 is delivered, but I never received my package!",open
+T698,9876500283,2026-12-10T20:20:36,email,Just checking the delivery ETA for my order DB10867 (AWB EE804900).,open
+T699,9876500120,2026-12-08T03:50:10,web,"Order DB10529 cancel karna hai, abhi tak ship nahi hua hai.",open
+T700,9876500106,2026-12-03T04:23:20,email,"Order DB11205 Ecom Express se ship hua hai, tracking update kahan dekh sakte hain?",open
