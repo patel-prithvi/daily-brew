@@ -12,9 +12,14 @@ from typing import Any
 from dotenv import load_dotenv
 
 from baseline import call_llm
+from conversation_context import (
+    format_prompt_with_history,
+    resolve_conversational_context,
+)
 from response_cache import ResponseCache, is_cache_eligible
 from retrieval import get_kb_hash, is_medical_query, retrieve
 from routing import get_order_status_reply, is_order_status_query
+from small_talk import match_small_talk, resolve_support_handoff
 
 load_dotenv()
 
@@ -75,6 +80,7 @@ def answer(
     question: str,
     cache: ResponseCache | None = None,
     top_k: int = TOP_K,
+    history: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Answer a customer question using medical priority, routing, caching, and BM25."""
     if not isinstance(question, str) or not question.strip():
@@ -82,12 +88,54 @@ def answer(
 
     start = time.time()
     active_cache = cache if cache is not None else _DEFAULT_CACHE
+    ctx = resolve_conversational_context(question, history)
 
     # 1. Medical safety detection takes priority before any bypass or cache lookup.
-    medical = is_medical_query(question)
+    medical = is_medical_query(question) or ctx.medical_context
 
-    # 2. Deterministic order-status bypass for unambiguous standalone tracking queries.
-    if not medical and is_order_status_query(question):
+    # 2. Deterministic small-talk and support confirmation/handoff (zero LLM tokens).
+    if not is_medical_query(question):
+        small_talk_res = match_small_talk(question)
+        if small_talk_res is not None:
+            return {
+                "question": question,
+                "answer": small_talk_res.answer,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "latency_s": round(time.time() - start, 2),
+                "route": small_talk_res.route,
+                "retrieved_ids": [],
+                "cache_hit": False,
+            }
+
+        handoff_res = resolve_support_handoff(question, history)
+        if handoff_res is not None:
+            return {
+                "question": question,
+                "answer": handoff_res.answer,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "latency_s": round(time.time() - start, 2),
+                "route": handoff_res.route,
+                "retrieved_ids": [],
+                "cache_hit": False,
+            }
+
+    # 3. Clarify ambiguous contextual references instead of guessing.
+    if not medical and ctx.is_ambiguous and ctx.clarification_reply:
+        return {
+            "question": question,
+            "answer": ctx.clarification_reply,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "latency_s": round(time.time() - start, 2),
+            "route": "clarification",
+            "retrieved_ids": [],
+            "cache_hit": False,
+        }
+
+    # 3. Deterministic order-status bypass for unambiguous standalone tracking queries.
+    if not medical and not ctx.is_contextual and is_order_status_query(question):
         return {
             "question": question,
             "answer": get_order_status_reply(question),
@@ -102,9 +150,9 @@ def answer(
     model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     kb_hash = get_kb_hash()
 
-    # 3. Check response cache only for eligible, non-medical questions.
+    # 4. Check response cache only for eligible, standalone, non-medical questions.
     cached_answer = None
-    if not medical and is_cache_eligible(question):
+    if not medical and not ctx.is_contextual and is_cache_eligible(question):
         cached_answer = active_cache.get(question, model, kb_hash, PROMPT_VERSION)
     if cached_answer is not None:
         return {
@@ -118,8 +166,8 @@ def answer(
             "cache_hit": True,
         }
 
-    # 4. Retrieve up to top_k relevant KB entries via BM25.
-    docs = retrieve(question, top_k=top_k)
+    # 5. Retrieve up to top_k relevant KB entries via BM25.
+    docs = retrieve(ctx.retrieval_query, top_k=top_k)
     if not docs:
         return {
             "question": question,
@@ -132,13 +180,19 @@ def answer(
             "cache_hit": False,
         }
 
-    # 5. Call LLM with only the retrieved context, reusing baseline.call_llm().
+    # 6. Call LLM with only the retrieved context, reusing baseline.call_llm().
     context = _format_context(docs)
     system_instruction = OPTIMIZED_SYSTEM_PROMPT.format(context=context)
-    text, tok_in, tok_out = call_llm(system_instruction, question)
+    user_prompt = (
+        format_prompt_with_history(question, ctx.bounded_history)
+        if ctx.is_contextual
+        else question
+    )
+    text, tok_in, tok_out = call_llm(system_instruction, user_prompt)
 
-    # 6. Cache only successful eligible responses.
-    active_cache.set(question, text, model, kb_hash, PROMPT_VERSION)
+    # 7. Cache only successful eligible standalone responses.
+    if not medical and not ctx.is_contextual:
+        active_cache.set(question, text, model, kb_hash, PROMPT_VERSION)
 
     return {
         "question": question,

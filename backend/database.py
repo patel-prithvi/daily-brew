@@ -22,10 +22,16 @@ def resolve_db_path(db_path: str | Path | None = None) -> Path:
 
 
 def get_connection(db_path: str | Path | None = None) -> sqlite3.Connection:
-    """Open a SQLite connection with ``sqlite3.Row`` and foreign keys enabled."""
+    """Open a SQLite connection with ``sqlite3.Row`` and foreign keys enabled.
+
+    ``check_same_thread=False`` is required because FastAPI may enter/exit the
+    per-request ``get_db`` generator dependency on one anyio worker thread while
+    executing the synchronous route handler on another. Each request still gets
+    its own dedicated connection.
+    """
     target_path = resolve_db_path(db_path)
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(target_path)
+    conn = sqlite3.connect(target_path, check_same_thread=False, timeout=30.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn

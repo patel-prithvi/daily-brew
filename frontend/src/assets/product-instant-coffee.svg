@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" fill="none">
+  <rect width="600" height="450" fill="#F3ECE2" />
+  <ellipse cx="300" cy="368" rx="155" ry="22" fill="#D9C2A7" opacity="0.55" />
+
+  <!-- Amber glass jar -->
+  <rect x="215" y="138" width="140" height="218" rx="18" fill="#8B5E3C" />
+  <rect x="225" y="148" width="120" height="198" rx="12" fill="#714A2E" opacity="0.45" />
+  <!-- Coffee granules inside jar -->
+  <rect x="225" y="218" width="120" height="128" rx="10" fill="#3D261C" opacity="0.88" />
+  <!-- Jar lid -->
+  <rect x="225" y="108" width="120" height="32" rx="6" fill="#2B1A13" />
+  <rect x="225" y="114" width="120" height="6" fill="#D9C2A7" opacity="0.35" />
+  <!-- Subtle glass highlight -->
+  <rect x="234" y="158" width="12" height="168" rx="6" fill="#FAF7F2" opacity="0.18" />
+
+  <!-- Ceramic mug beside jar -->
+  <path
+    d="M368 258h68v56a30 30 0 0 1-30 30h-8a30 30 0 0 1-30-30v-56Z"
+    fill="#FAF7F2"
+    stroke="#D2C3B0"
+    stroke-width="3"
+  />
+  <path
+    d="M436 270h14a14 14 0 0 1 0 28h-14"
+    stroke="#D2C3B0"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <ellipse cx="402" cy="258" rx="34" ry="8" fill="#3D261C" />
+  <!-- Steam -->
+  <path
+    d="M390 236c0-10 8-14 8-24M412 236c0-10 8-14 8-24"
+    stroke="#8B5E3C"
+    stroke-width="3"
+    stroke-linecap="round"
+    opacity="0.55"
+  />
+</svg>

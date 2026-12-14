@@ -7,6 +7,7 @@ from typing import Any
 
 import optimized
 from response_cache import ResponseCache
+from small_talk import compute_action_meta_for_result, resolve_support_handoff
 
 
 class ThreadSafeResponseCache:
@@ -96,13 +97,25 @@ def _classify_runtime_error(exc: RuntimeError) -> Exception:
 def ask_brew_buddy(
     question: str,
     cache: ThreadSafeResponseCache | None = None,
+    history: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Run optimized.answer() using the shared thread-safe cache and safe error mapping."""
     active_cache = cache if cache is not None else _SHARED_CHAT_CACHE
     try:
-        return optimized.answer(question, cache=active_cache)
+        result = optimized.answer(question, cache=active_cache, history=history)
     except RuntimeError as exc:
         mapped = _classify_runtime_error(exc)
         if mapped is exc:
             raise
         raise mapped from None
+
+    if result.get("route") == "support_handoff":
+        handoff = resolve_support_handoff(question, history)
+        if handoff and handoff.action_meta is not None:
+            result = {**result, "action_meta": handoff.action_meta}
+    else:
+        action_meta = compute_action_meta_for_result(result)
+        if action_meta is not None:
+            result = {**result, "action_meta": action_meta}
+
+    return result
